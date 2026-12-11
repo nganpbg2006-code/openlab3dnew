@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bảng Tuần Hoàn 3D - The Periodic Table of the Elements, in Pictures</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #e9eef3;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 12px 36px rgba(15, 35, 58, 0.14), 0 2px 6px rgba(15, 35, 58, 0.06);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+    /* Custom scrollbar for filter chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth slide transitions */
+    #control-drawer {
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #control-drawer.collapsed {
+      transform: translate(-50%, 130%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #detail-card {
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #detail-card.hidden-card {
+      transform: translateX(120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @media (max-width: 640px) {
+      #detail-card.hidden-card {
+        transform: translateY(120%);
+      }
+    }
+    #hover-tooltip {
+      transition: opacity 0.12s ease;
+      pointer-events: none;
+    }
+    /* Subtle loading overlay */
+    #loading-screen {
+      transition: opacity 0.45s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D Viewport Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#edf2f7]">
+    <div class="w-12 h-12 rounded-2xl bg-[#0c6e9e] flex items-center justify-center shadow-lg mb-4 animate-pulse">
+      <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+      </svg>
+    </div>
+    <p class="text-slate-700 font-semibold text-sm tracking-wide">Đang khởi tạo Phòng Thí Nghiệm 3D...</p>
+    <p class="text-slate-400 text-xs mt-1">Đang vẽ 118 nguyên tố & đồ họa minh họa sắc nét</p>
+  </div>
+
+  <!-- Minimal Top-Left Lab Badge -->
+  <div class="fixed top-3 left-3 sm:top-4 sm:left-4 z-20 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5 pointer-events-auto">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"></div>
+      <div>
+        <div class="text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">Phòng Thí Nghiệm Ảo 3D</div>
+        <div class="text-[10px] text-slate-500 leading-tight">Bảng Tuần Hoàn Nguyên Tố • In Pictures</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Top-Right Quick Actions -->
+  <div class="fixed top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2">
+    <button id="btn-quick-search" title="Tìm nguyên tố" class="glass-panel hover:bg-white text-slate-700 rounded-xl p-2.5 transition active:scale-95 flex items-center gap-1.5 text-xs font-semibold">
+      <svg class="w-4 h-4 text-[#0c6e9e]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+      </svg>
+      <span class="hidden sm:inline">Tìm kiếm</span>
+    </button>
+    <button id="btn-quick-reset" title="Đặt lại góc nhìn" class="glass-panel hover:bg-white text-slate-700 rounded-xl p-2.5 transition active:scale-95 flex items-center gap-1.5 text-xs font-semibold">
+      <svg class="w-4 h-4 text-[#0c6e9e]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+      <span class="hidden sm:inline">Góc nhìn</span>
+    </button>
+  </div>
+
+  <!-- Lightweight Floating Hover Tooltip -->
+  <div id="hover-tooltip" class="fixed z-30 opacity-0 glass-dark text-white rounded-xl px-3 py-2 text-xs max-w-[230px]">
+    <div class="flex items-center justify-between gap-3">
+      <span id="tt-symbol" class="font-extrabold text-sm text-sky-300">Au</span>
+      <span id="tt-number" class="text-[10px] font-mono text-slate-300">#79</span>
+    </div>
+    <div id="tt-name" class="font-semibold text-white leading-tight mt-0.5">Gold</div>
+    <div id="tt-use" class="text-[11px] text-amber-200/90 mt-0.5 leading-snug">Jewelry</div>
+  </div>
+
+  <!-- Glassmorphism Element Detail Card (Right Drawer / Mobile Bottom Sheet) -->
+  <aside id="detail-card" class="hidden-card fixed z-30 right-3 top-16 bottom-16 sm:right-5 sm:top-16 sm:bottom-auto sm:max-h-[calc(100vh-110px)] w-[calc(100vw-24px)] sm:w-[360px] glass-panel rounded-3xl overflow-hidden flex flex-col">
+    <!-- Top Header Band -->
+    <div id="detail-header-bg" class="px-5 pt-4 pb-3 border-b border-slate-200/70 flex items-start justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div id="detail-symbol-box" class="w-14 h-14 rounded-2xl flex flex-col items-center justify-center shadow-inner border border-black/10 shrink-0">
+          <span id="detail-z" class="text-[10px] font-bold leading-none opacity-75">79</span>
+          <span id="detail-symbol" class="text-2xl font-extrabold leading-tight text-slate-900">Au</span>
+        </div>
+        <div>
+          <h2 id="detail-name" class="text-lg font-extrabold text-slate-900 leading-tight">Gold</h2>
+          <p id="detail-cat" class="text-xs font-semibold text-[#0c6e9e] mt-0.5">Transition Metals</p>
+          <p id="detail-meta" class="text-[11px] text-slate-500 mt-0.5">Khối lượng: 196.97 u • Nhóm 11 • Chu kỳ 6</p>
+        </div>
+      </div>
+      <button id="btn-close-detail" class="p-1.5 rounded-xl hover:bg-black/5 text-slate-500 hover:text-slate-800 transition" aria-label="Đóng">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Body -->
+    <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+      <!-- Enlarged Illustration + Use -->
+      <div class="bg-white/85 rounded-2xl p-3 border border-slate-200/70 flex items-center gap-3.5">
+        <canvas id="detail-icon-canvas" width="160" height="160" class="w-20 h-20 rounded-xl shrink-0 bg-slate-50 border border-slate-200/60"></canvas>
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Ứng dụng thực tế (In Pictures)</div>
+          <div id="detail-use" class="text-sm font-bold text-slate-800 mt-0.5 leading-snug">Jewelry</div>
+          <div id="detail-use-vi" class="text-xs text-slate-500 mt-1 leading-snug">Nguyên tố có trong bảng tuần hoàn minh họa Keith Enevoldsen.</div>
+        </div>
+      </div>
+
+      <!-- Animated Bohr Electron Shell Visualizer -->
+      <div class="bg-slate-900 rounded-2xl p-3.5 text-white relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-semibold text-sky-300">Mô hình Lớp Electron (Bohr)</span>
+          <span id="detail-shells-text" class="text-[10px] font-mono text-slate-300">2, 8, 18, 32, 18, 1</span>
+        </div>
+        <div class="flex items-center justify-center">
+          <canvas id="bohr-canvas" width="240" height="190" class="w-[220px] h-[175px]"></canvas>
+        </div>
+      </div>
+
+      <!-- Prev / Next Navigation -->
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <button id="btn-prev-el" class="flex-1 py-2 px-3 rounded-xl bg-white/90 hover:bg-white border border-slate-200 text-xs font-semibold text-slate-700 transition active:scale-95 flex items-center justify-center gap-1.5">
+          <span>← Nguyên tố trước</span>
+        </button>
+        <button id="btn-next-el" class="flex-1 py-2 px-3 rounded-xl bg-[#0c6e9e] hover:bg-[#095a82] text-xs font-semibold text-white transition active:scale-95 flex items-center justify-center gap-1.5">
+          <span>Nguyên tố tiếp →</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Toggle Pill for Bottom Control Bar (Collapsed by default) -->
+  <div class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-20">
+    <button id="btn-toggle-controls" class="glass-panel hover:bg-white px-4 py-2 rounded-full flex items-center gap-2 text-xs font-bold text-slate-700 transition active:scale-95 shadow-lg">
+      <svg id="toggle-chevron" class="w-4 h-4 text-[#0c6e9e] transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+      </svg>
+      <span>Bảng điều khiển / Controls</span>
+    </button>
+  </div>
+
+  <!-- Collapsible Bottom Control Drawer (Hidden by default) -->
+  <div id="control-drawer" class="collapsed fixed bottom-14 left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-24px)] max-w-[920px] glass-panel rounded-3xl p-3.5 sm:p-4 space-y-3">
+    <!-- Row 1: Search + Camera Presets + Lab Mode -->
+    <div class="flex flex-wrap items-center gap-2 justify-between">
+      <!-- Search Box -->
+      <div class="relative flex-1 min-w-[190px]">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+        </svg>
+        <input id="search-input" type="text" placeholder="Tìm ký hiệu, tên, số hiệu, ứng dụng (vd: Au, Batteries, 29)..."
+          class="w-full pl-9 pr-8 py-2 rounded-xl bg-white/90 border border-slate-200/90 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0c6e9e]/40" />
+        <button id="btn-clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Camera Presets -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button data-cam="front" class="cam-btn px-3 py-2 rounded-xl bg-white/85 hover:bg-white border border-slate-200/80 text-[11px] font-semibold text-slate-700 transition active:scale-95">
+          Chính diện (Front)
+        </button>
+        <button data-cam="iso" class="cam-btn px-3 py-2 rounded-xl bg-white/85 hover:bg-white border border-slate-200/80 text-[11px] font-semibold text-slate-700 transition active:scale-95">
+          Góc 3D (Isometric)
+        </button>
+        <button data-cam="reset" class="cam-btn px-3 py-2 rounded-xl bg-white/85 hover:bg-white border border-slate-200/80 text-[11px] font-semibold text-slate-700 transition active:scale-95">
+          Toàn cảnh (Reset)
+        </button>
+        <button id="btn-toggle-lab" class="px-3 py-2 rounded-xl bg-[#0c6e9e] text-white text-[11px] font-semibold transition active:scale-95">
+          Bàn thí nghiệm: Bật
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Group Filter Chips -->
+    <div id="filter-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <!-- Populated dynamically by JS -->
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. EXACT ELEMENT DATA (Faithful to Keith Enevoldsen's elements.wlonk.com)
+      // =========================================================================
+      const COLORS = {
+        hydrogen:   '#8ecdf5',
+        alkali:     '#e896b8',
+        alkaliEarth:'#92c0eb',
+        transition: '#9cd2b0',
+        poorMetal:  '#bddb8f',
+        nonmetal:   '#f4cf62',
+        halogen:    '#f5b673',
+        noble:      '#ea95a2',
+        lanthanide: '#7fd0c9',
+        actinide:   '#93d5c3',
+        superheavy: '#d4dae3'
+      };
+
+      const ROMAN_NUMERALS = [
+        '', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX',
+        'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII'
+      ];
+
+      const CATEGORY_LABELS = {
+        all:        { label: 'Tất cả (All)', color: '#0c6e9e', textDark: false },
+        hydrogen:   { label: 'Hydrogen', color: COLORS.hydrogen, textDark: true },
+        alkali:     { label: 'Alkali Metals', color: COLORS.alkali, textDark: true },
+        alkaliEarth:{ label: 'Alkali Earth', color: COLORS.alkaliEarth, textDark: true },
+        transition: { label: 'Transition Metals', color: COLORS.transition, textDark: true },
+        poorMetal:  { label: 'Poor Metals', color: COLORS.poorMetal, textDark: true },
+        nonmetal:   { label: 'Nonmetals', color: COLORS.nonmetal, textDark: true },
+        halogen:    { label: 'Halogens', color: COLORS.halogen, textDark: true },
+        noble:      { label: 'Noble Gases', color: COLORS.noble, textDark: true },
+        lanthanide: { label: 'Rare Earth', color: COLORS.lanthanide, textDark: true },
+        actinide:   { label: 'Actinides', color: COLORS.actinide, textDark: true },
+        superheavy: { label: 'Superheavy', color: COLORS.superheavy, textDark: true }
+      };
+
+      // Format: [z, symbol, name, use, cat, col(1..18), row(1..7 or 8.4/9.4 for f-block), mass]
+      const RAW_ELEMENTS = [
+        [1,  'H',  'Hydrogen',     'Sun and Stars',                  'hydrogen',    1, 1, 1.008],
+        [2,  'He', 'Helium',       'Balloons',                       'noble',      18, 1, 4.0026],
+        [3,  'Li', 'Lithium',      'Batteries',                      'alkali',      1, 2, 6.94],
+        [4,  'Be', 'Beryllium',    'Emeralds',                       'alkaliEarth', 2, 2, 9.0122],
+        [5,  'B',  'Boron',        'Sports Equipment',               'nonmetal',   13, 2, 10.81],
+        [6,  'C',  'Carbon',       "Basis of Life's Molecules",      'nonmetal',   14, 2, 12.011],
+        [7,  'N',  'Nitrogen',     'Protein',                        'nonmetal',   15, 2, 14.007],
+        [8,  'O',  'Oxygen',       'Air',                            'nonmetal',   16, 2, 15.999],
+        [9,  'F',  'Fluorine',     'Toothpaste',                     'halogen',    17, 2, 18.998],
+        [10, 'Ne', 'Neon',         'Advertising Signs',              'noble',      18, 2, 20.180],
+        [11, 'Na', 'Sodium',       'Salt',                           'alkali',      1, 3, 22.990],
+        [12, 'Mg', 'Magnesium',    'Chlorophyll',                    'alkaliEarth', 2, 3, 24.305],
+        [13, 'Al', 'Aluminum',     'Airplanes',                      'poorMetal',  13, 3, 26.982],
+        [14, 'Si', 'Silicon',      'Stone, Sand, and Soil',          'nonmetal',   14, 3, 28.085],
+        [15, 'P',  'Phosphorus',   'Bones',                          'nonmetal',   15, 3, 30.974],
+        [16, 'S',  'Sulfur',       'Eggs',                           'nonmetal',   16, 3, 32.06],
+        [17, 'Cl', 'Chlorine',     'Swimming Pools',                 'halogen',    17, 3, 35.45],
+        [18, 'Ar', 'Argon',        'Light Bulbs',                    'noble',      18, 3, 39.948],
+        [19, 'K',  'Potassium',    'Fruits and Vegetables',          'alkali',      1, 4, 39.098],
+        [20, 'Ca', 'Calcium',      'Shells and Bones',               'alkaliEarth', 2, 4, 40.078],
+        [21, 'Sc', 'Scandium',     'Bicycles',                       'transition',  3, 4, 44.956],
+        [22, 'Ti', 'Titanium',     'Aerospace',                      'transition',  4, 4, 47.867],
+        [23, 'V',  'Vanadium',     'Springs',                        'transition',  5, 4, 50.942],
+        [24, 'Cr', 'Chromium',     'Stainless Steel',                'transition',  6, 4, 51.996],
+        [25, 'Mn', 'Manganese',    'Earthmovers',                    'transition',  7, 4, 54.938],
+        [26, 'Fe', 'Iron',         'Steel Structures',               'transition',  8, 4, 55.845],
+        [27, 'Co', 'Cobalt',       'Magnets',                        'transition',  9, 4, 58.933],
+        [28, 'Ni', 'Nickel',       'Coins',                          'transition', 10, 4, 58.693],
+        [29, 'Cu', 'Copper',       'Electric Wires',                 'transition', 11, 4, 63.546],
+        [30, 'Zn', 'Zinc',         'Brass Instruments',              'transition', 12, 4, 65.38],
+        [31, 'Ga', 'Gallium',      'Light-Emitting Diodes (LEDs)',   'poorMetal',  13, 4, 69.723],
+        [32, 'Ge', 'Germanium',    'Semiconductor Electronics',      'nonmetal',   14, 4, 72.630],
+        [33, 'As', 'Arsenic',      'Poison',                         'nonmetal',   15, 4, 74.922],
+        [34, 'Se', 'Selenium',     'Copiers',                        'nonmetal',   16, 4, 78.971],
+        [35, 'Br', 'Bromine',      'Photography Film',               'halogen',    17, 4, 79.904],
+        [36, 'Kr', 'Krypton',      'Flashlights',                    'noble',      18, 4, 83.798],
+        [37, 'Rb', 'Rubidium',     'Global Navigation',              'alkali',      1, 5, 85.468],
+        [38, 'Sr', 'Strontium',    'Fireworks',                      'alkaliEarth', 2, 5, 87.62],
+        [39, 'Y',  'Yttrium',      'Lasers',                         'transition',  3, 5, 88.906],
+        [40, 'Zr', 'Zirconium',    'Chemical Pipelines',             'transition',  4, 5, 91.224],
+        [41, 'Nb', 'Niobium',      'Mag Lev Trains',                 'transition',  5, 5, 92.906],
+        [42, 'Mo', 'Molybdenum',   'Cutting Tools',                  'transition',  6, 5, 95.95],
+        [43, 'Tc', 'Technetium',   'Radioactive Diagnosis',          'transition',  7, 5, 98],
+        [44, 'Ru', 'Ruthenium',    'Electric Switches',              'transition',  8, 5, 101.07],
+        [45, 'Rh', 'Rhodium',      'Searchlight Reflectors',         'transition',  9, 5, 102.91],
+        [46, 'Pd', 'Palladium',    'Pollution Control',              'transition', 10, 5, 106.42],
+        [47, 'Ag', 'Silver',       'Jewelry',                        'transition', 11, 5, 107.87],
+        [48, 'Cd', 'Cadmium',      'Paint',                          'transition', 12, 5, 112.41],
+        [49, 'In', 'Indium',       'Liquid Crystal Displays (LCDs)', 'poorMetal',  13, 5, 114.82],
+        [50, 'Sn', 'Tin',          'Plated Food Cans',               'poorMetal',  14, 5, 118.71],
+        [51, 'Sb', 'Antimony',     'Car Batteries',                  'nonmetal',   15, 5, 121.76],
+        [52, 'Te', 'Tellurium',    'Thermoelectric Coolers',         'nonmetal',   16, 5, 127.60],
+        [53, 'I',  'Iodine',       'Disinfectant',                   'halogen',    17, 5, 126.90],
+        [54, 'Xe', 'Xenon',        'High-Intensity Lamps',           'noble',      18, 5, 131.29],
+        [55, 'Cs', 'Cesium',       'Atomic Clocks',                  'alkali',      1, 6, 132.91],
+        [56, 'Ba', 'Barium',       'X-Ray Diagnosis',                'alkaliEarth', 2, 6, 137.33],
+        // Lanthanides (57-71) -> f-block row 8.35, cols 4..18
+        [57, 'La', 'Lanthanum',    'Telescope Lenses',               'lanthanide',  4, 8.35, 138.91],
+        [58, 'Ce', 'Cerium',       'Lighter Flints',                 'lanthanide',  5, 8.35, 140.12],
+        [59, 'Pr', 'Praseodymium', "Torchworkers' Eyeglasses",       'lanthanide',  6, 8.35, 140.91],
+        [60, 'Nd', 'Neodymium',    'Electric Motor Magnets',         'lanthanide',  7, 8.35, 144.24],
+        [61, 'Pm', 'Promethium',   'Luminous Dials',                 'lanthanide',  8, 8.35, 145],
+        [62, 'Sm', 'Samarium',     'Electric Motor Magnets',         'lanthanide',  9, 8.35, 150.36],
+        [63, 'Eu', 'Europium',     'Color Televisions',              'lanthanide', 10, 8.35, 151.96],
+        [64, 'Gd', 'Gadolinium',   'MRI Diagnosis',                  'lanthanide', 11, 8.35, 157.25],
+        [65, 'Tb', 'Terbium',      'Fluorescent Lamps',              'lanthanide', 12, 8.35, 158.93],
+        [66, 'Dy', 'Dysprosium',   'Smart Material Actuators',       'lanthanide', 13, 8.35, 162.50],
+        [67, 'Ho', 'Holmium',      'Laser Surgery',                  'lanthanide', 14, 8.35, 164.93],
+        [68, 'Er', 'Erbium',       'Optical Fiber Communications',   'lanthanide', 15, 8.35, 167.26],
+        [69, 'Tm', 'Thulium',      'Laser Surgery',                  'lanthanide', 16, 8.35, 168.93],
+        [70, 'Yb', 'Ytterbium',    'Scientific Fiber Lasers',        'lanthanide', 17, 8.35, 173.05],
+        [71, 'Lu', 'Lutetium',     'Photodynamic Medicine',          'lanthanide', 18, 8.35, 174.97],
+        // Period 6 continued (72-86)
+        [72, 'Hf', 'Hafnium',      'Nuclear Submarines',             'transition',  4, 6, 178.49],
+        [73, 'Ta', 'Tantalum',     'Mobile Phones',                  'transition',  5, 6, 180.95],
+        [74, 'W',  'Tungsten',     'Lamp Filaments',                 'transition',  6, 6, 183.84],
+        [75, 'Re', 'Rhenium',      'Rocket Engines',                 'transition',  7, 6, 186.21],
+        [76, 'Os', 'Osmium',       'Pen Points',                     'transition',  8, 6, 190.23],
+        [77, 'Ir', 'Iridium',      'Spark Plugs',                    'transition',  9, 6, 192.22],
+        [78, 'Pt', 'Platinum',     'Labware',                        'transition', 10, 6, 195.08],
+        [79, 'Au', 'Gold',         'Jewelry',                        'transition', 11, 6, 196.97],
+        [80, 'Hg', 'Mercury',      'Thermometers',                   'transition', 12, 6, 200.59],
+        [81, 'Tl', 'Thallium',     'Low-Temperature Thermometers',   'poorMetal',  13, 6, 204.38],
+        [82, 'Pb', 'Lead',         'Weights',                        'poorMetal',  14, 6, 207.2],
+        [83, 'Bi', 'Bismuth',      'Fire Sprinklers',                'poorMetal',  15, 6, 208.98],
+        [84, 'Po', 'Polonium',     'Anti-Static Brushes',            'nonmetal',   16, 6, 209],
+        [85, 'At', 'Astatine',     'Radioactive Medicine',           'halogen',    17, 6, 210],
+        [86, 'Rn', 'Radon',        'Surgical Implants',              'noble',      18, 6, 222],
+        // Period 7 (87-88)
+        [87, 'Fr', 'Francium',     'Laser Atom Traps',               'alkali',      1, 7, 223],
+        [88, 'Ra', 'Radium',       'Luminous Watches',               'alkaliEarth', 2, 7, 226],
+        // Actinides (89-103) -> f-block row 9.35, cols 4..18
+        [89, 'Ac', 'Actinium',     'Radioactive Medicine',           'actinide',    4, 9.35, 227],
+        [90, 'Th', 'Thorium',      'Gas Lamp Mantles',               'actinide',    5, 9.35, 232.04],
+        [91, 'Pa', 'Protactinium', 'Radioactive Waste',              'actinide',    6, 9.35, 231.04],
+        [92, 'U',  'Uranium',      'Nuclear Power',                  'actinide',    7, 9.35, 238.03],
+        [93, 'Np', 'Neptunium',    'Nuclear Waste',                  'actinide',    8, 9.35, 237],
+        [94, 'Pu', 'Plutonium',    'Nuclear Weapons',                'actinide',    9, 9.35, 244],
+        [95, 'Am', 'Americium',    'Smoke Detectors',                'actinide',   10, 9.35, 243],
+        [96, 'Cm', 'Curium',       'Mineral Analyzers',              'actinide',   11, 9.35, 247],
+        [97, 'Bk', 'Berkelium',    'Radioactive Waste',              'actinide',   12, 9.35, 247],
+        [98, 'Cf', 'Californium',  'Mineral Analyzers',              'actinide',   13, 9.35, 251],
+        [99, 'Es', 'Einsteinium',  'Atomic Research Only',           'superheavy', 14, 9.35, 252],
+        [100,'Fm', 'Fermium',      'Atomic Research Only',           'superheavy', 15, 9.35, 257],
+        [101,'Md', 'Mendelevium',  'Atomic Research Only',           'superheavy', 16, 9.35, 258],
+        [102,'No', 'Nobelium',     'Atomic Research Only',           'superheavy', 17, 9.35, 259],
+        [103,'Lr', 'Lawrencium',   'Atomic Research Only',           'superheavy', 18, 9.35, 266],
+        // Period 7 Superheavy (104-118)
+        [104,'Rf', 'Rutherfordium','Atomic Research Only',           'superheavy',  4, 7, 267],
+        [105,'Db', 'Dubnium',      'Atomic Research Only',           'superheavy',  5, 7, 268],
+        [106,'Sg', 'Seaborgium',   'Atomic Research Only',           'superheavy',  6, 7, 269],
+        [107,'Bh', 'Bohrium',      'Atomic Research Only',           'superheavy',  7, 7, 270],
+        [108,'Hs', 'Hassium',      'Atomic Research Only',           'superheavy',  8, 7, 277],
+        [109,'Mt', 'Meitnerium',   'Atomic Research Only',           'superheavy',  9, 7, 278],
+        [110,'Ds', 'Darmstadtium', 'Atomic Research Only',           'superheavy', 10, 7, 281],
+        [111,'Rg', 'Roentgenium',  'Atomic Research Only',           'superheavy', 11, 7, 282],
+        [112,'Cn', 'Copernicium',  'Atomic Research Only',           'superheavy', 12, 7, 285],
+        [113,'Nh', 'Nihonium',     'Atomic Research Only',           'superheavy', 13, 7, 286],
+        [114,'Fl', 'Flerovium',    'Atomic Research Only',           'superheavy', 14, 7, 289],
+        [115,'Mc', 'Moscovium',    'Atomic Research Only',           'superheavy', 15, 7, 290],
+        [116,'Lv', 'Livermorium',  'Atomic Research Only',           'superheavy', 16, 7, 293],
+        [117,'Ts', 'Tennessine',   'Atomic Research Only',           'superheavy', 17, 7, 294],
+        [118,'Og', 'Oganesson',    'Atomic Research Only',           'superheavy', 18, 7, 294]
+      ];
+
+      const ELEMENTS = RAW_ELEMENTS.map(e => ({
+        z: e[0],
+        symbol: e[1],
+        name: e[2],
+        use: e[3],
+        cat: e[4],
+        col: e[5],
+        row: e[6],
+        period: e[6] > 9 ? 7 : (e[6] > 8 ? 6 : e[6]),
+        group: e[6] > 8 ? 3 : e[5],
+        mass: e[7],
+        color: COLORS[e[4]],
+        isSuperheavy: e[0] >= 99
+      }));
+
+      // Compute realistic Bohr electron shells for atomic number Z (1..118)
+      function getElectronShells(z) {
+        const subshells = [
+          [1, 2], [2, 2], [2, 6], [3, 2], [3, 6], [4, 2], [3, 10], [4, 6],
+          [5, 2], [4, 10], [5, 6], [6, 2], [4, 14], [5, 10], [6, 6],
+          [7, 2], [5, 14], [6, 10], [7, 6]
+        ];
+        const shells = [0, 0, 0, 0, 0, 0, 0];
+        let rem = z;
+        for (let i = 0; i < subshells.length && rem > 0; i++) {
+          const [n, cap] = subshells[i];
+          const add = Math.min(rem, cap);
+          shells[n - 1] += add;
+          rem -= add;
+        }
+        return shells.filter(v => v > 0);
+      }
+
+      // =========================================================================
+      // 2. RICH VECTOR CANVAS2D ILLUSTRATIONS FOR ELEMENTS 1..98
+      // =========================================================================
+      function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawTrefoil(ctx, cx, cy, r, color = '#111') {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = color;
+        for (let i = 0; i < 3; i++) {
+          const a = (i * 120 - 90) * Math.PI / 180;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, a - 0.52, a + 0.52);
+          ctx.arc(0, 0, r * 0.34, a + 0.52, a - 0.52, true);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawElementIllustration(ctx, z, cx, cy, s) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const lw = Math.max(2.2, s * 0.048);
+
+        switch (z) {
+          case 1: { // H: Sun and Stars
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.88, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            for (let i = 0; i < 12; i++) {
+              const a = (i * 30) * Math.PI / 180;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(a) * s * 0.8, Math.sin(a) * s * 0.8);
+              ctx.lineTo(Math.cos(a - 0.14) * s * 0.45, Math.sin(a - 0.14) * s * 0.45);
+              ctx.lineTo(Math.cos(a + 0.14) * s * 0.45, Math.sin(a + 0.14) * s * 0.45);
+              ctx.closePath(); ctx.fill();
+            }
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.48, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 2: { // He: Balloons
+            const b = [
+              [-0.36, -0.18, '#ef4444'], [0.32, -0.1, '#38bdf8'],
+              [0.02, -0.34, '#facc15'], [-0.08, 0.05, '#22c55e']
+            ];
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = lw * 0.8;
+            b.forEach(([x, y]) => {
+              ctx.beginPath(); ctx.moveTo(x * s, y * s + s * 0.32);
+              ctx.quadraticCurveTo(x * s * 0.5, s * 0.6, 0, s * 0.85); ctx.stroke();
+            });
+            b.forEach(([x, y, col]) => {
+              ctx.fillStyle = col; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw * 0.7;
+              ctx.beginPath(); ctx.ellipse(x * s, y * s, s * 0.32, s * 0.4, 0, 0, Math.PI * 2);
+              ctx.fill(); ctx.stroke();
+              ctx.fillStyle = 'rgba(255,255,255,0.45)';
+              ctx.beginPath(); ctx.ellipse(x * s - s * 0.1, y * s - s * 0.14, s * 0.08, s * 0.13, -0.4, 0, Math.PI * 2); ctx.fill();
+            });
+            break;
+          }
+          case 3: { // Li: Batteries
+            ctx.rotate(-0.55);
+            ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.7, -s * 0.42, s * 1.32, s * 0.84, s * 0.14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#334155';
+            roundRectPath(ctx, -s * 0.7, -s * 0.42, s * 0.42, s * 0.84, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(s * 0.62, -s * 0.2, s * 0.16, s * 0.4); ctx.strokeRect(s * 0.62, -s * 0.2, s * 0.16, s * 0.4);
+            // Lightning bolt
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(s * 0.05, -s * 0.26); ctx.lineTo(-s * 0.14, s * 0.02); ctx.lineTo(s * 0.02, s * 0.02);
+            ctx.lineTo(-s * 0.06, s * 0.28); ctx.lineTo(s * 0.18, -s * 0.04); ctx.lineTo(s * 0.02, -s * 0.04);
+            ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 4: { // Be: Emeralds
+            ctx.fillStyle = '#10b981'; ctx.strokeStyle = '#064e3b'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.4, -s * 0.78); ctx.lineTo(s * 0.4, -s * 0.78);
+            ctx.lineTo(s * 0.64, -s * 0.48); ctx.lineTo(s * 0.64, s * 0.48);
+            ctx.lineTo(s * 0.4, s * 0.78); ctx.lineTo(-s * 0.4, s * 0.78);
+            ctx.lineTo(-s * 0.64, s * 0.48); ctx.lineTo(-s * 0.64, -s * 0.48);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#34d399';
+            ctx.fillRect(-s * 0.34, -s * 0.46, s * 0.68, s * 0.92);
+            ctx.strokeRect(-s * 0.34, -s * 0.46, s * 0.68, s * 0.92);
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.beginPath(); ctx.moveTo(-s * 0.34, -s * 0.46); ctx.lineTo(s * 0.1, -s * 0.46); ctx.lineTo(-s * 0.34, 0.1 * s); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 5: { // B: Sports Equipment (Tennis racket & ball)
+            ctx.rotate(0.5);
+            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = lw * 1.8;
+            ctx.beginPath(); ctx.moveTo(0, s * 0.25); ctx.lineTo(0, s * 0.85); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.24, s * 0.46, s * 0.56, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = lw * 0.5;
+            for (let i = -0.3; i <= 0.31; i += 0.15) {
+              ctx.beginPath(); ctx.moveTo(i * s, -s * 0.7); ctx.lineTo(i * s, s * 0.2); ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(-s * 0.4, -s * 0.24 + i * s); ctx.lineTo(s * 0.4, -s * 0.24 + i * s); ctx.stroke();
+            }
+            ctx.rotate(-0.5);
+            ctx.fillStyle = '#bef264'; ctx.strokeStyle = '#4d7c0f'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath(); ctx.arc(-s * 0.5, s * 0.45, s * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 6: { // C: Basis of Life's Molecules (Branch, leaf, bird)
+            ctx.strokeStyle = '#78350f'; ctx.lineWidth = lw * 1.8;
+            ctx.beginPath(); ctx.moveTo(-s * 0.85, s * 0.45); ctx.quadraticCurveTo(0, s * 0.25, s * 0.85, s * 0.1); ctx.stroke();
+            // Green leaf
+            ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath(); ctx.ellipse(-s * 0.42, s * 0.12, s * 0.32, s * 0.18, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Cute bird
+            ctx.fillStyle = '#0ea5e9';
+            ctx.beginPath(); ctx.ellipse(s * 0.12, -s * 0.15, s * 0.38, s * 0.26, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(s * 0.36, -s * 0.36, s * 0.18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.moveTo(s * 0.52, -s * 0.4); ctx.lineTo(s * 0.72, -s * 0.33); ctx.lineTo(s * 0.52, -s * 0.28); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 7: { // N: Protein (Strong flexing figure)
+            ctx.fillStyle = '#fbbf24'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = lw * 0.9;
+            // Head
+            ctx.beginPath(); ctx.arc(0, -s * 0.54, s * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Flexing arms
+            ctx.lineWidth = lw * 2.2; ctx.strokeStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.35, -s * 0.15); ctx.lineTo(-s * 0.68, -s * 0.15); ctx.lineTo(-s * 0.62, -s * 0.52);
+            ctx.moveTo(s * 0.35, -s * 0.15); ctx.lineTo(s * 0.68, -s * 0.15); ctx.lineTo(s * 0.62, -s * 0.52);
+            ctx.stroke();
+            // Torso shirt
+            ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.38, -s * 0.28); ctx.lineTo(s * 0.38, -s * 0.28);
+            ctx.lineTo(s * 0.24, s * 0.65); ctx.lineTo(-s * 0.24, s * 0.65);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 8: { // O: Air (Sky & fluffy clouds)
+            ctx.fillStyle = '#38bdf8';
+            roundRectPath(ctx, -s * 0.85, -s * 0.65, s * 1.7, s * 1.3, s * 0.2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            const clouds = [[-0.35, 0.05, 0.34], [0, -0.1, 0.42], [0.38, 0.05, 0.32], [-0.1, 0.22, 0.32], [0.22, 0.22, 0.28]];
+            clouds.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x * s, y * s, r * s, 0, Math.PI * 2); ctx.fill(); });
+            break;
+          }
+          case 9: { // F: Toothpaste & Toothbrush
+            ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.65, -s * 0.5); ctx.lineTo(-s * 0.15, -s * 0.5);
+            ctx.lineTo(-s * 0.22, s * 0.55); ctx.lineTo(-s * 0.58, s * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.fillRect(-s * 0.52, -s * 0.22, s * 0.26, s * 0.45);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.48, s * 0.55, s * 0.18, s * 0.16);
+            // Toothbrush
+            ctx.strokeStyle = '#0284c7'; ctx.lineWidth = lw * 1.8;
+            ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.55); ctx.lineTo(s * 0.55, s * 0.7); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw * 0.7;
+            ctx.fillRect(s * 0.02, -s * 0.62, s * 0.24, s * 0.3); ctx.strokeRect(s * 0.02, -s * 0.62, s * 0.24, s * 0.3);
+            break;
+          }
+          case 10: { // Ne: Advertising Signs (Neon Cup Sign)
+            ctx.fillStyle = '#312e81'; ctx.strokeStyle = '#f472b6'; ctx.lineWidth = lw * 1.4;
+            roundRectPath(ctx, -s * 0.78, -s * 0.66, s * 1.56, s * 1.32, s * 0.22); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw * 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.35, -s * 0.05); ctx.lineTo(s * 0.35, -s * 0.05);
+            ctx.lineTo(s * 0.24, s * 0.42); ctx.lineTo(-s * 0.24, s * 0.42); ctx.closePath(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(s * 0.36, s * 0.16, s * 0.14, -1.3, 1.3); ctx.stroke();
+            ctx.strokeStyle = '#fde047';
+            for (let x = -0.18; x <= 0.19; x += 0.18) {
+              ctx.beginPath(); ctx.moveTo(x * s, -s * 0.18); ctx.quadraticCurveTo((x + 0.08) * s, -s * 0.32, x * s, -s * 0.46); ctx.stroke();
+            }
+            break;
+          }
+          case 11: { // Na: Salt Shaker
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.32, -s * 0.42); ctx.lineTo(s * 0.32, -s * 0.42);
+            ctx.lineTo(s * 0.44, s * 0.72); ctx.lineTo(-s * 0.44, s * 0.72); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.34, s * 0.05); ctx.lineTo(s * 0.34, s * 0.05);
+            ctx.lineTo(s * 0.42, s * 0.68); ctx.lineTo(-s * 0.42, s * 0.68); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath(); ctx.arc(0, -s * 0.42, s * 0.32, Math.PI, 0); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 12: { // Mg: Chlorophyll Leaf
+            ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.8);
+            ctx.lineTo(s * 0.22, -s * 0.32); ctx.lineTo(s * 0.72, -s * 0.4);
+            ctx.lineTo(s * 0.46, 0.05 * s); ctx.lineTo(s * 0.68, s * 0.45);
+            ctx.lineTo(s * 0.12, s * 0.4); ctx.lineTo(0, s * 0.55);
+            ctx.lineTo(-s * 0.12, s * 0.4); ctx.lineTo(-s * 0.68, s * 0.45);
+            ctx.lineTo(-s * 0.46, 0.05 * s); ctx.lineTo(-s * 0.72, -s * 0.4);
+            ctx.lineTo(-s * 0.22, -s * 0.32);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.55); ctx.lineTo(0, s * 0.82); ctx.stroke();
+            break;
+          }
+          case 13: { // Al: Airplanes
+            ctx.rotate(-0.3);
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.82, s * 0.18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath(); ctx.moveTo(-s * 0.1, 0); ctx.lineTo(-s * 0.38, -s * 0.68); ctx.lineTo(-s * 0.05, -s * 0.68); ctx.lineTo(s * 0.22, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-s * 0.1, 0); ctx.lineTo(-s * 0.38, s * 0.68); ctx.lineTo(-s * 0.05, s * 0.68); ctx.lineTo(s * 0.22, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath(); ctx.moveTo(-s * 0.62, 0); ctx.lineTo(-s * 0.85, -s * 0.38); ctx.lineTo(-s * 0.62, -s * 0.38); ctx.lineTo(-s * 0.44, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 14: { // Si: Stone, Sand, and Soil
+            ctx.fillStyle = '#d6b47c';
+            ctx.beginPath(); ctx.ellipse(0, s * 0.42, s * 0.82, s * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.38); ctx.lineTo(-s * 0.48, -s * 0.28); ctx.lineTo(s * 0.15, -s * 0.45); ctx.lineTo(s * 0.52, s * 0.2); ctx.lineTo(s * 0.1, s * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath(); ctx.moveTo(-s * 0.1, s * 0.42); ctx.lineTo(s * 0.25, -s * 0.12); ctx.lineTo(s * 0.76, s * 0.08); ctx.lineTo(s * 0.65, s * 0.45); ctx.closePath(); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 15: { // P: Bones (Skeleton torso/skull)
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.84, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.arc(0, -s * 0.32, s * 0.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(-s * 0.11, -s * 0.34, s * 0.07, 0, Math.PI * 2); ctx.arc(s * 0.11, -s * 0.34, s * 0.07, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.04); ctx.lineTo(0, s * 0.62); ctx.stroke();
+            for (let y = 0.08; y <= 0.46; y += 0.18) {
+              ctx.beginPath(); ctx.moveTo(-s * 0.36, y * s); ctx.lineTo(s * 0.36, y * s); ctx.stroke();
+            }
+            break;
+          }
+          case 16: { // S: Eggs
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.ellipse(-s * 0.12, s * 0.08, s * 0.72, s * 0.54, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath(); ctx.arc(s * 0.06, -s * 0.02, s * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.beginPath(); ctx.arc(-s * 0.05, -s * 0.12, s * 0.09, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 17: { // Cl: Swimming Pools
+            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.84, s * 0.1, s * 1.68, s * 0.62, s * 0.12); ctx.fill(); ctx.stroke();
+            // Swimmer
+            ctx.fillStyle = '#fdba74'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath(); ctx.arc(0, -s * 0.26, s * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#f97316'; ctx.lineWidth = lw * 1.6;
+            ctx.beginPath(); ctx.moveTo(-s * 0.55, -s * 0.05); ctx.lineTo(0, s * 0.08); ctx.lineTo(s * 0.55, -s * 0.15); ctx.stroke();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.65, s * 0.38); ctx.quadraticCurveTo(-s * 0.25, s * 0.22, 0, s * 0.38); ctx.quadraticCurveTo(s * 0.3, s * 0.52, s * 0.65, s * 0.38); ctx.stroke();
+            break;
+          }
+          case 18: { // Ar: Light Bulbs
+            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, -s * 0.18, s * 0.52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155';
+            roundRectPath(ctx, -s * 0.24, s * 0.3, s * 0.48, s * 0.38, s * 0.08); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.15, s * 0.28); ctx.lineTo(-s * 0.1, -s * 0.15); ctx.lineTo(s * 0.1, -s * 0.15); ctx.lineTo(s * 0.15, s * 0.28); ctx.stroke();
+            break;
+          }
+          case 19: { // K: Fruits and Vegetables
+            // Banana
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = lw * 3;
+            ctx.beginPath(); ctx.arc(-s * 0.1, -s * 0.25, s * 0.52, 0.3, 2.2); ctx.stroke();
+            // Tomato/Apple
+            ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath(); ctx.arc(s * 0.32, s * 0.22, s * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Carrot
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(-s * 0.62, s * 0.55); ctx.lineTo(-s * 0.1, s * 0.05); ctx.lineTo(s * 0.05, s * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Greens
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.arc(-s * 0.48, -s * 0.12, s * 0.22, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 20: { // Ca: Shells and Bones
+            ctx.fillStyle = '#fbcfe8'; ctx.strokeStyle = '#9d174d'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.08, s * 0.62, s * 0.52, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#be185d'; ctx.lineWidth = lw * 0.8;
+            ctx.beginPath(); ctx.arc(s * 0.1, -s * 0.1, s * 0.34, 0, Math.PI * 1.6); ctx.stroke();
+            ctx.beginPath(); ctx.arc(s * 0.1, -s * 0.1, s * 0.18, 0, Math.PI * 1.4); ctx.stroke();
+            break;
+          }
+          case 21: { // Sc: Bicycles
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw * 1.1;
+            ctx.beginPath(); ctx.arc(-s * 0.52, s * 0.24, s * 0.32, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(s * 0.52, s * 0.24, s * 0.32, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = lw * 1.2;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.52, s * 0.24); ctx.lineTo(-s * 0.12, -s * 0.26); ctx.lineTo(s * 0.35, -s * 0.26);
+            ctx.lineTo(0, s * 0.24); ctx.closePath(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(s * 0.52, s * 0.24); ctx.lineTo(s * 0.3, -s * 0.42); ctx.lineTo(s * 0.48, -s * 0.42); ctx.stroke();
+            break;
+          }
+          case 22: { // Ti: Aerospace (Stealth Jet)
+            ctx.fillStyle = '#475569'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(0, -s * 0.72); ctx.lineTo(s * 0.82, s * 0.28); ctx.lineTo(s * 0.3, s * 0.45);
+            ctx.lineTo(0, s * 0.25); ctx.lineTo(-s * 0.3, s * 0.45); ctx.lineTo(-s * 0.82, s * 0.28);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.15, s * 0.12, s * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 23: { // V: Springs
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = lw * 1.6;
+            for (let i = -2; i <= 2; i++) {
+              ctx.beginPath(); ctx.ellipse(0, i * s * 0.24, s * 0.5, s * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            break;
+          }
+          case 24: { // Cr: Stainless Steel (Cutlery)
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = lw * 1.4;
+            // Fork left
+            ctx.beginPath(); ctx.moveTo(-s * 0.64, -s * 0.55); ctx.lineTo(-s * 0.64, s * 0.65); ctx.stroke();
+            // Knife right
+            ctx.beginPath(); ctx.moveTo(s * 0.64, -s * 0.55); ctx.lineTo(s * 0.64, s * 0.65); ctx.stroke();
+            break;
+          }
+          case 25: { // Mn: Earthmovers (Yellow Bulldozer)
+            ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.55, -s * 0.48, s * 0.72, s * 0.58, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#bae6fd'; ctx.fillRect(-s * 0.42, -s * 0.38, s * 0.34, s * 0.28);
+            // Tracks
+            ctx.fillStyle = '#334155';
+            roundRectPath(ctx, -s * 0.66, s * 0.14, s * 0.94, s * 0.34, s * 0.16); ctx.fill(); ctx.stroke();
+            // Bucket blade
+            ctx.fillStyle = '#ca8a04';
+            ctx.beginPath(); ctx.moveTo(s * 0.28, s * 0.35); ctx.lineTo(s * 0.78, s * 0.35); ctx.lineTo(s * 0.64, -s * 0.2); ctx.lineTo(s * 0.4, s * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 26: { // Fe: Steel Structures (Arched Bridge)
+            ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.85, s * 0.32); ctx.lineTo(s * 0.85, s * 0.32); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, s * 0.45, s * 0.78, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+            ctx.lineWidth = lw * 0.8;
+            for (let x = -0.55; x <= 0.56; x += 0.275) {
+              ctx.beginPath(); ctx.moveTo(x * s, s * 0.32); ctx.lineTo(x * s, -s * 0.25 + Math.abs(x) * s * 0.35); ctx.stroke();
+            }
+            break;
+          }
+          case 27: { // Co: Magnets
+            ctx.lineWidth = lw * 3.2; ctx.strokeStyle = '#dc2626';
+            ctx.beginPath(); ctx.arc(0, -s * 0.08, s * 0.44, Math.PI, 0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-s * 0.44, -s * 0.08); ctx.lineTo(-s * 0.44, s * 0.5);
+            ctx.moveTo(s * 0.44, -s * 0.08); ctx.lineTo(s * 0.44, s * 0.5); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(-s * 0.56, s * 0.34, s * 0.24, s * 0.24);
+            ctx.fillRect(s * 0.32, s * 0.34, s * 0.24, s * 0.24);
+            break;
+          }
+          case 28: { // Ni: Coins
+            const pts = [[-0.28, -0.22], [0.3, -0.05], [-0.1, 0.28]];
+            pts.forEach(([x, y]) => {
+              ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#475569'; ctx.lineWidth = lw;
+              ctx.beginPath(); ctx.arc(x * s, y * s, s * 0.34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.strokeStyle = '#94a3b8';
+              ctx.beginPath(); ctx.arc(x * s, y * s, s * 0.24, 0, Math.PI * 2); ctx.stroke();
+            });
+            break;
+          }
+          case 29: { // Cu: Electric Wires
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = lw * 3;
+            ctx.beginPath(); ctx.moveTo(-s * 0.72, s * 0.42); ctx.lineTo(-s * 0.05, 0); ctx.stroke();
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = lw * 1.4;
+            [-0.25, 0, 0.25].forEach(dy => {
+              ctx.beginPath(); ctx.moveTo(-s * 0.05, 0); ctx.lineTo(s * 0.68, dy * s - s * 0.15); ctx.stroke();
+            });
+            break;
+          }
+          case 30: { // Zn: Brass Instruments (Trumpet)
+            ctx.rotate(-0.3);
+            ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.75, -s * 0.08); ctx.lineTo(s * 0.25, -s * 0.08);
+            ctx.lineTo(s * 0.72, -s * 0.44); ctx.lineTo(s * 0.72, s * 0.44);
+            ctx.lineTo(s * 0.25, s * 0.08); ctx.lineTo(-s * 0.75, s * 0.08);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-s * 0.22, -s * 0.3, s * 0.32, s * 0.22);
+            break;
+          }
+          case 31: { // Ga: LEDs (Digital Clock 12:30)
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.84, -s * 0.46, s * 1.68, s * 0.92, s * 0.16); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = `bold ${Math.round(s * 0.56)}px monospace`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('12:30', 0, s * 0.03);
+            break;
+          }
+          case 32: { // Ge: Semiconductor Electronics (Chip)
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.48, -s * 0.48, s * 0.96, s * 0.96, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#eab308'; ctx.lineWidth = lw * 1.1;
+            for (let i = -0.3; i <= 0.31; i += 0.2) {
+              ctx.beginPath();
+              ctx.moveTo(i * s, -s * 0.48); ctx.lineTo(i * s, -s * 0.76);
+              ctx.moveTo(i * s, s * 0.48); ctx.lineTo(i * s, s * 0.76);
+              ctx.moveTo(-s * 0.48, i * s); ctx.lineTo(-s * 0.76, i * s);
+              ctx.moveTo(s * 0.48, i * s); ctx.lineTo(s * 0.76, i * s);
+              ctx.stroke();
+            }
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(-s * 0.22, -s * 0.22, s * 0.44, s * 0.44);
+            break;
+          }
+          case 33: { // As: Poison Bottle
+            ctx.fillStyle = '#9333ea'; ctx.strokeStyle = '#3b0764'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.46, -s * 0.25, s * 0.92, s * 0.95, s * 0.22); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-s * 0.18, -s * 0.62, s * 0.36, s * 0.38); ctx.strokeRect(-s * 0.18, -s * 0.62, s * 0.36, s * 0.38);
+            // Skull
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, s * 0.14, s * 0.24, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3b0764';
+            ctx.beginPath(); ctx.arc(-s * 0.08, s * 0.12, s * 0.06, 0, Math.PI * 2); ctx.arc(s * 0.08, s * 0.12, s * 0.06, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 34: { // Se: Copiers
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.66, -s * 0.2, s * 1.32, s * 0.8, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.56, -s * 0.42, s * 1.12, s * 0.24); ctx.strokeRect(-s * 0.56, -s * 0.42, s * 1.12, s * 0.24);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(s * 0.32, -s * 0.02, s * 0.48, s * 0.26); ctx.strokeRect(s * 0.32, -s * 0.02, s * 0.48, s * 0.26);
+            break;
+          }
+          case 35: { // Br: Photography Film
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.82, -s * 0.45, s * 1.64, s * 0.9);
+            ctx.fillStyle = '#f8fafc';
+            for (let x = -0.68; x <= 0.68; x += 0.26) {
+              ctx.fillRect(x * s - s * 0.06, -s * 0.38, s * 0.12, s * 0.1);
+              ctx.fillRect(x * s - s * 0.06, s * 0.28, s * 0.12, s * 0.1);
+            }
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(-s * 0.65, -s * 0.2, s * 0.55, s * 0.4);
+            ctx.fillRect(s * 0.1, -s * 0.2, s * 0.55, s * 0.4);
+            break;
+          }
+          case 36: { // Kr: Flashlights
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.moveTo(s * 0.28, -s * 0.26); ctx.lineTo(s * 0.86, -s * 0.6); ctx.lineTo(s * 0.86, s * 0.6); ctx.lineTo(s * 0.28, s * 0.26); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.8, -s * 0.26, s * 0.96, s * 0.52, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(s * 0.14, -s * 0.34, s * 0.2, s * 0.68); ctx.strokeRect(s * 0.14, -s * 0.34, s * 0.2, s * 0.68);
+            break;
+          }
+          case 37: { // Rb: Global Navigation (Globe + Satellite)
+            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(-s * 0.12, s * 0.18, s * 0.52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.arc(-s * 0.24, s * 0.1, s * 0.22, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.78, s * 0.28, -0.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(s * 0.35, -s * 0.58, s * 0.26, s * 0.22);
+            break;
+          }
+          case 38: { // Sr: Fireworks
+            ctx.fillStyle = '#1e1b4b';
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.84, 0, Math.PI * 2); ctx.fill();
+            const cols = ['#ef4444', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
+            for (let i = 0; i < 12; i++) {
+              const a = (i * 30) * Math.PI / 180;
+              ctx.strokeStyle = cols[i % cols.length]; ctx.lineWidth = lw * 1.1;
+              ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * s * 0.66, Math.sin(a) * s * 0.66); ctx.stroke();
+            }
+            break;
+          }
+          case 39: { // Y: Lasers
+            ctx.fillStyle = '#475569'; ctx.fillRect(-s * 0.8, -s * 0.22, s * 0.58, s * 0.44);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = lw * 1.6;
+            ctx.beginPath(); ctx.moveTo(-s * 0.22, 0); ctx.lineTo(s * 0.82, 0); ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(s * 0.65, 0, s * 0.18, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 40: { // Zr: Chemical Pipelines
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw * 3.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, -s * 0.35); ctx.lineTo(0, -s * 0.35); ctx.lineTo(0, s * 0.35); ctx.lineTo(s * 0.75, s * 0.35); ctx.stroke();
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, -s * 0.35); ctx.lineTo(0, -s * 0.35); ctx.lineTo(0, s * 0.35); ctx.lineTo(s * 0.75, s * 0.35); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, s * 0.22, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 41: { // Nb: Mag Lev Trains
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.85, s * 0.35, s * 1.7, s * 0.2);
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.8, s * 0.2); ctx.lineTo(-s * 0.8, -s * 0.25); ctx.lineTo(s * 0.25, -s * 0.25);
+            ctx.quadraticCurveTo(s * 0.75, -s * 0.22, s * 0.84, s * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#2563eb'; ctx.fillRect(-s * 0.75, -s * 0.05, s * 1.25, s * 0.12);
+            break;
+          }
+          case 42: { // Mo: Cutting Tools (Scissors)
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw * 1.8;
+            ctx.beginPath(); ctx.moveTo(-s * 0.68, -s * 0.35); ctx.lineTo(s * 0.35, s * 0.25); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-s * 0.68, s * 0.35); ctx.lineTo(s * 0.35, -s * 0.25); ctx.stroke();
+            ctx.strokeStyle = '#ea580c'; ctx.lineWidth = lw * 1.6;
+            ctx.beginPath(); ctx.arc(s * 0.48, -s * 0.34, s * 0.24, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(s * 0.48, s * 0.34, s * 0.24, 0, Math.PI * 2); ctx.stroke();
+            break;
+          }
+          case 43: { // Tc: Radioactive Diagnosis
+            ctx.fillStyle = '#1e3a8a'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.74, -s * 0.62, s * 1.48, s * 1.24, s * 0.14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#93c5fd';
+            ctx.beginPath(); ctx.arc(0, -s * 0.04, s * 0.38, 0, Math.PI * 2); ctx.fill();
+            drawTrefoil(ctx, 0, -s * 0.04, s * 0.26, '#1e3a8a');
+            break;
+          }
+          case 44: { // Ru: Electric Switches
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, s * 0.15); ctx.lineTo(-s * 0.3, s * 0.15);
+            ctx.moveTo(s * 0.3, s * 0.15); ctx.lineTo(s * 0.75, s * 0.15); ctx.stroke();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = lw * 1.8;
+            ctx.beginPath(); ctx.moveTo(-s * 0.3, s * 0.15); ctx.lineTo(s * 0.25, -s * 0.35); ctx.stroke();
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath(); ctx.arc(-s * 0.3, s * 0.15, s * 0.12, 0, Math.PI * 2); ctx.arc(s * 0.3, s * 0.15, s * 0.12, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 45: { // Rh: Searchlight Reflectors
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.1); ctx.lineTo(-s * 0.75, -s * 0.72); ctx.lineTo(s * 0.75, -s * 0.72); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.45, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-s * 0.16, s * 0.52, s * 0.32, s * 0.24);
+            break;
+          }
+          case 46: { // Pd: Pollution Control (Car)
+            ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.75, s * 0.32); ctx.lineTo(-s * 0.72, -s * 0.04); ctx.lineTo(-s * 0.38, -s * 0.42);
+            ctx.lineTo(s * 0.34, -s * 0.42); ctx.lineTo(s * 0.68, -s * 0.04); ctx.lineTo(s * 0.76, s * 0.32);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#bae6fd'; ctx.fillRect(-s * 0.3, -s * 0.32, s * 0.58, s * 0.28);
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(-s * 0.42, s * 0.34, s * 0.2, 0, Math.PI * 2); ctx.arc(s * 0.42, s * 0.34, s * 0.2, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 47: { // Ag: Silver Jewelry (Ring/Bracelet)
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = lw * 3.2;
+            ctx.beginPath(); ctx.ellipse(0, s * 0.05, s * 0.56, s * 0.42, -0.35, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = lw * 1.2;
+            ctx.beginPath(); ctx.ellipse(0, s * 0.02, s * 0.56, s * 0.42, -0.35, 0, Math.PI * 2); ctx.stroke();
+            break;
+          }
+          case 48: { // Cd: Paint (Palette & Brush)
+            ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(-s * 0.06, s * 0.05, s * 0.68, s * 0.56, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            const dabs = [[-0.36, -0.1, '#ef4444'], [-0.08, -0.28, '#eab308'], [0.24, -0.2, '#22c55e'], [0.32, 0.14, '#3b82f6']];
+            dabs.forEach(([x, y, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x * s, y * s, s * 0.14, 0, Math.PI * 2); ctx.fill(); });
+            break;
+          }
+          case 49: { // In: LCDs
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.64, -s * 0.62, s * 1.28, s * 0.88, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(-s * 0.52, -s * 0.5, s * 1.04, s * 0.64);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.78, s * 0.32, s * 1.56, s * 0.22); ctx.strokeRect(-s * 0.78, s * 0.32, s * 1.56, s * 0.22);
+            break;
+          }
+          case 50: { // Sn: Plated Food Cans
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.44, -s * 0.56, s * 0.88, s * 1.18, s * 0.12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(-s * 0.44, -s * 0.24, s * 0.88, s * 0.56);
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, s * 0.04, s * 0.18, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 51: { // Sb: Car Batteries
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.72, -s * 0.32, s * 1.44, s * 0.92, s * 0.12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(-s * 0.5, -s * 0.52, s * 0.24, s * 0.2);
+            ctx.fillStyle = '#3b82f6'; ctx.fillRect(s * 0.26, -s * 0.52, s * 0.24, s * 0.2);
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.moveTo(s * 0.08, -s * 0.14); ctx.lineTo(-s * 0.16, s * 0.18); ctx.lineTo(0, s * 0.18); ctx.lineTo(-s * 0.08, s * 0.46); ctx.lineTo(s * 0.2, s * 0.1); ctx.lineTo(s * 0.02, s * 0.1); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 52: { // Te: Thermoelectric Coolers
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(-s * 0.64, -s * 0.52, s * 0.64, s * 1.04);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, -s * 0.52, s * 0.64, s * 1.04);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = lw;
+            ctx.strokeRect(-s * 0.64, -s * 0.52, s * 1.28, s * 1.04);
+            break;
+          }
+          case 53: { // I: Disinfectant
+            ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.46, -s * 0.24, s * 0.92, s * 0.92, s * 0.14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.fillRect(-s * 0.34, -s * 0.06, s * 0.68, s * 0.56);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-s * 0.08, s * 0.04, s * 0.16, s * 0.36);
+            ctx.fillRect(-s * 0.18, s * 0.14, s * 0.36, s * 0.16);
+            ctx.fillStyle = '#334155'; ctx.fillRect(-s * 0.2, -s * 0.58, s * 0.4, s * 0.34);
+            break;
+          }
+          case 54: { // Xe: High-Intensity Lamps (Lighthouse)
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.48); ctx.lineTo(-s * 0.86, -s * 0.72); ctx.lineTo(-s * 0.86, -s * 0.24); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.48); ctx.lineTo(s * 0.86, -s * 0.72); ctx.lineTo(s * 0.86, -s * 0.24); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.24, -s * 0.38); ctx.lineTo(s * 0.24, -s * 0.38); ctx.lineTo(s * 0.38, s * 0.74); ctx.lineTo(-s * 0.38, s * 0.74); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(-s * 0.28, -s * 0.1, s * 0.56, s * 0.26); ctx.fillRect(-s * 0.33, s * 0.38, s * 0.66, s * 0.24);
+            break;
+          }
+          case 55: { // Cs: Atomic Clocks
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.84, -s * 0.42, s * 1.68, s * 0.84, s * 0.14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(-s * 0.7, -s * 0.26, s * 1.4, s * 0.52);
+            ctx.fillStyle = '#38bdf8'; ctx.font = `bold ${Math.round(s * 0.34)}px monospace`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('11:59:59', 0, 0);
+            break;
+          }
+          case 56: { // Ba: X-Ray Diagnosis
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.64, -s * 0.68, s * 1.28, s * 1.36, s * 0.12); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = lw * 1.6;
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.5); ctx.lineTo(0, s * 0.5); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath(); ctx.ellipse(s * 0.12, s * 0.12, s * 0.28, s * 0.36, 0.3, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 57: { // La: Telescope Lenses
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(0, s * 0.05); ctx.lineTo(-s * 0.42, s * 0.75); ctx.moveTo(0, s * 0.05); ctx.lineTo(s * 0.42, s * 0.75); ctx.stroke();
+            ctx.rotate(-0.45);
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.68, -s * 0.2, s * 1.36, s * 0.4); ctx.strokeRect(-s * 0.68, -s * 0.2, s * 1.36, s * 0.4);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(s * 0.54, -s * 0.24, s * 0.18, s * 0.48);
+            break;
+          }
+          case 58: { // Ce: Lighter Flints
+            ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.32, -s * 0.04, s * 0.64, s * 0.78, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-s * 0.32, -s * 0.24, s * 0.64, s * 0.24);
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.8); ctx.quadraticCurveTo(s * 0.32, -s * 0.4, 0, -s * 0.26); ctx.quadraticCurveTo(-s * 0.32, -s * 0.4, 0, -s * 0.8); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(0, -s * 0.42, s * 0.12, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 59: { // Pr: Torchworkers' Eyeglasses
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, s * 0.56, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.58, -s * 0.24, s * 0.5, s * 0.34, s * 0.1); ctx.fill(); ctx.stroke();
+            roundRectPath(ctx, s * 0.08, -s * 0.24, s * 0.5, s * 0.34, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-s * 0.08, -s * 0.1); ctx.lineTo(s * 0.08, -s * 0.1); ctx.stroke();
+            break;
+          }
+          case 60: { // Nd: Electric Motor Magnets (Electric Car)
+            ctx.fillStyle = '#22c55e'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, s * 0.32); ctx.lineTo(-s * 0.68, -s * 0.06); ctx.lineTo(-s * 0.32, -s * 0.42); ctx.lineTo(s * 0.32, -s * 0.42); ctx.lineTo(s * 0.72, -s * 0.04); ctx.lineTo(s * 0.76, s * 0.32); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-s * 0.42, s * 0.34, s * 0.2, 0, Math.PI * 2); ctx.arc(s * 0.42, s * 0.34, s * 0.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, s * 0.06, s * 0.18, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 61: { // Pm: Luminous Dials
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#4ade80'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.42); ctx.moveTo(0, 0); ctx.lineTo(s * 0.34, s * 0.16); ctx.stroke();
+            for (let i = 0; i < 12; i++) {
+              const a = (i * 30) * Math.PI / 180;
+              ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.arc(Math.cos(a) * s * 0.54, Math.sin(a) * s * 0.54, s * 0.05, 0, Math.PI * 2); ctx.fill();
+            }
+            break;
+          }
+          case 62: { // Sm: Electric Motor Magnets (Model Plane)
+            ctx.rotate(-0.25);
+            ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.78, s * 0.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(-s * 0.18, -s * 0.58, s * 0.32, s * 1.16); ctx.strokeRect(-s * 0.18, -s * 0.58, s * 0.32, s * 1.16);
+            break;
+          }
+          case 63: { // Eu: Color Televisions
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.76, -s * 0.52, s * 1.52, s * 1.08, s * 0.14); ctx.fill(); ctx.stroke();
+            const cols = ['#ef4444', '#22c55e', '#3b82f6', '#facc15'];
+            cols.forEach((c, idx) => {
+              ctx.fillStyle = c; ctx.fillRect(-s * 0.6 + idx * s * 0.3, -s * 0.38, s * 0.3, s * 0.76);
+            });
+            break;
+          }
+          case 64: { // Gd: MRI Diagnosis
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.68, -s * 0.64, s * 1.36, s * 1.28, s * 0.22); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(0, -s * 0.04, s * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(-s * 0.3, s * 0.14, s * 0.6, s * 0.42);
+            break;
+          }
+          case 65: { // Tb: Fluorescent Lamps
+            ctx.rotate(-0.45);
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw * 1.4;
+            roundRectPath(ctx, -s * 0.84, -s * 0.18, s * 1.68, s * 0.36, s * 0.12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-s * 0.88, -s * 0.2, s * 0.16, s * 0.4);
+            ctx.fillRect(s * 0.72, -s * 0.2, s * 0.16, s * 0.4);
+            break;
+          }
+          case 66: { // Dy: Smart Material Actuators
+            ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.7, -s * 0.28, s * 0.84, s * 0.56); ctx.strokeRect(-s * 0.7, -s * 0.28, s * 0.84, s * 0.56);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(s * 0.14, -s * 0.14, s * 0.62, s * 0.28); ctx.strokeRect(s * 0.14, -s * 0.14, s * 0.62, s * 0.28);
+            break;
+          }
+          case 67: // Ho: Laser Surgery
+          case 69: { // Tm: Laser Surgery
+            ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, -s * 0.38, s * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            roundRectPath(ctx, -s * 0.42, -s * 0.08, s * 0.84, s * 0.72, s * 0.18); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = lw * 1.5;
+            ctx.beginPath(); ctx.moveTo(-s * 0.75, -s * 0.65); ctx.lineTo(0, s * 0.28); ctx.stroke();
+            break;
+          }
+          case 68: { // Er: Optical Fiber Communications
+            ctx.strokeStyle = '#f97316'; ctx.lineWidth = lw * 1.8;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.65, s * 0.44, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.45, s * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(s * 0.65, 0, s * 0.12, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 70: { // Yb: Scientific Fiber Lasers
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.8, s * 0.18, s * 1.6, s * 0.42); ctx.strokeRect(-s * 0.8, s * 0.18, s * 1.6, s * 0.42);
+            ctx.strokeStyle = '#22c55e'; ctx.lineWidth = lw * 1.5;
+            ctx.beginPath(); ctx.moveTo(-s * 0.6, -s * 0.22); ctx.lineTo(s * 0.68, -s * 0.22); ctx.stroke();
+            ctx.fillStyle = '#334155'; ctx.fillRect(-s * 0.72, -s * 0.4, s * 0.34, s * 0.36);
+            break;
+          }
+          case 71: { // Lu: Photodynamic Medicine
+            ctx.fillStyle = '#0d9488'; ctx.strokeStyle = '#115e59'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, s * 0.15, s * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = 'rgba(250,204,21,0.55)';
+            ctx.beginPath(); ctx.moveTo(-s * 0.15, -s * 0.75); ctx.lineTo(s * 0.15, -s * 0.75); ctx.lineTo(s * 0.45, s * 0.2); ctx.lineTo(-s * 0.45, s * 0.2); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 72: { // Hf: Nuclear Submarines
+            ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, s * 0.18, s * 0.78, s * 0.32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-s * 0.16, -s * 0.44, s * 0.32, s * 0.36); ctx.strokeRect(-s * 0.16, -s * 0.44, s * 0.32, s * 0.36);
+            ctx.strokeStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(0, -s * 0.44); ctx.lineTo(0, -s * 0.68); ctx.lineTo(s * 0.16, -s * 0.68); ctx.stroke();
+            break;
+          }
+          case 73: { // Ta: Mobile Phones
+            ctx.rotate(0.25);
+            ctx.fillStyle = '#eab308'; ctx.strokeStyle = '#713f12'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.38, -s * 0.68, s * 0.76, s * 1.36, s * 0.16); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#bae6fd'; ctx.fillRect(-s * 0.26, -s * 0.52, s * 0.52, s * 0.5);
+            ctx.fillStyle = '#334155';
+            for (let r = 0; r < 3; r++) for (let c = -1; c <= 1; c++) {
+              ctx.fillRect(c * s * 0.18 - s * 0.06, s * 0.1 + r * s * 0.16, s * 0.12, s * 0.1);
+            }
+            break;
+          }
+          case 74: { // W: Lamp Filaments
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, -s * 0.18, s * 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#f97316'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.2, s * 0.28); ctx.lineTo(-s * 0.16, -s * 0.2); ctx.lineTo(-s * 0.06, -s * 0.05); ctx.lineTo(0, -s * 0.22); ctx.lineTo(s * 0.08, -s * 0.05); ctx.lineTo(s * 0.16, -s * 0.2); ctx.lineTo(s * 0.2, s * 0.28); ctx.stroke();
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.22, s * 0.3, s * 0.44, s * 0.36);
+            break;
+          }
+          case 75: { // Re: Rocket Engines
+            ctx.rotate(0.5);
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(-s * 0.2, s * 0.45); ctx.lineTo(0, s * 0.88); ctx.lineTo(s * 0.2, s * 0.45); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.8); ctx.quadraticCurveTo(s * 0.36, -s * 0.2, s * 0.26, s * 0.45); ctx.lineTo(-s * 0.26, s * 0.45); ctx.quadraticCurveTo(-s * 0.36, -s * 0.2, 0, -s * 0.8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.moveTo(-s * 0.26, s * 0.15); ctx.lineTo(-s * 0.52, s * 0.52); ctx.lineTo(-s * 0.24, s * 0.45); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(s * 0.26, s * 0.15); ctx.lineTo(s * 0.52, s * 0.52); ctx.lineTo(s * 0.24, s * 0.45); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 76: { // Os: Pen Points
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.72, -s * 0.25, s * 1.44, s * 0.92); ctx.strokeRect(-s * 0.72, -s * 0.25, s * 1.44, s * 0.92);
+            ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = lw * 2.2;
+            ctx.beginPath(); ctx.moveTo(s * 0.6, -s * 0.68); ctx.lineTo(-s * 0.12, s * 0.18); ctx.stroke();
+            ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.5, s * 0.35); ctx.quadraticCurveTo(-s * 0.2, s * 0.1, s * 0.2, s * 0.38); ctx.stroke();
+            break;
+          }
+          case 77: { // Ir: Spark Plugs
+            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.22, -s * 0.65, s * 0.44, s * 0.66); ctx.strokeRect(-s * 0.22, -s * 0.65, s * 0.44, s * 0.66);
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.32, 0, s * 0.64, s * 0.45); ctx.strokeRect(-s * 0.32, 0, s * 0.64, s * 0.45);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(0, s * 0.45); ctx.lineTo(-s * 0.14, s * 0.65); ctx.lineTo(s * 0.12, s * 0.75); ctx.stroke();
+            break;
+          }
+          case 78: { // Pt: Labware
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.moveTo(-s * 0.55, -s * 0.28); ctx.lineTo(s * 0.55, -s * 0.28); ctx.lineTo(s * 0.35, s * 0.56); ctx.lineTo(-s * 0.35, s * 0.56); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.moveTo(-s * 0.4, s * 0.1); ctx.lineTo(s * 0.4, s * 0.1); ctx.lineTo(s * 0.32, s * 0.52); ctx.lineTo(-s * 0.32, s * 0.52); ctx.closePath(); ctx.fill();
+            break;
+          }
+          case 79: { // Au: Gold Jewelry (Crown)
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.68, s * 0.5); ctx.lineTo(-s * 0.76, -s * 0.32); ctx.lineTo(-s * 0.3, s * 0.05);
+            ctx.lineTo(0, -s * 0.55); ctx.lineTo(s * 0.3, s * 0.05); ctx.lineTo(s * 0.76, -s * 0.32);
+            ctx.lineTo(s * 0.68, s * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, s * 0.22, s * 0.12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(-s * 0.38, s * 0.24, s * 0.09, 0, Math.PI * 2); ctx.arc(s * 0.38, s * 0.24, s * 0.09, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 80: // Hg: Thermometers
+          case 81: { // Tl: Low-Temperature Thermometers
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.52, -s * 0.68, s * 0.34, s * 1.1, s * 0.16); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = z === 80 ? '#ef4444' : '#0284c7';
+            ctx.beginPath(); ctx.arc(-s * 0.35, s * 0.48, s * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillRect(-s * 0.42, z === 80 ? -s * 0.32 : s * 0.02, s * 0.14, z === 80 ? s * 0.72 : s * 0.4);
+            // Sun (Hg) or Snowflake (Tl)
+            if (z === 80) {
+              ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(s * 0.35, -s * 0.15, s * 0.3, 0, Math.PI * 2); ctx.fill();
+            } else {
+              ctx.strokeStyle = '#0284c7'; ctx.lineWidth = lw * 1.2;
+              for (let i = 0; i < 6; i++) {
+                const a = (i * 60) * Math.PI / 180;
+                ctx.beginPath(); ctx.moveTo(s * 0.34, -s * 0.08); ctx.lineTo(s * 0.34 + Math.cos(a) * s * 0.32, -s * 0.08 + Math.sin(a) * s * 0.32); ctx.stroke();
+              }
+            }
+            break;
+          }
+          case 82: { // Pb: Weights (Dumbbell)
+            ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#0c4a6e'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.55, -s * 0.12, s * 1.1, s * 0.24); ctx.strokeRect(-s * 0.55, -s * 0.12, s * 1.1, s * 0.24);
+            roundRectPath(ctx, -s * 0.78, -s * 0.44, s * 0.32, s * 0.88, s * 0.1); ctx.fill(); ctx.stroke();
+            roundRectPath(ctx, s * 0.46, -s * 0.44, s * 0.32, s * 0.88, s * 0.1); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 83: { // Bi: Fire Sprinklers
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.moveTo(-s * 0.5, s * 0.65); ctx.quadraticCurveTo(-s * 0.2, 0, 0, s * 0.65); ctx.quadraticCurveTo(s * 0.2, -s * 0.05, s * 0.5, s * 0.65); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#94a3b8'; ctx.fillRect(-s * 0.25, -s * 0.72, s * 0.5, s * 0.28);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = lw;
+            for (let x = -0.4; x <= 0.41; x += 0.2) {
+              ctx.beginPath(); ctx.moveTo(x * s * 0.4, -s * 0.4); ctx.lineTo(x * s, s * 0.22); ctx.stroke();
+            }
+            break;
+          }
+          case 84: { // Po: Anti-Static Brushes
+            ctx.rotate(-0.4);
+            ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.72, -s * 0.24, s * 1.0, s * 0.34, s * 0.1); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde68a'; ctx.fillRect(s * 0.24, -s * 0.32, s * 0.52, s * 0.5); ctx.strokeRect(s * 0.24, -s * 0.32, s * 0.52, s * 0.5);
+            break;
+          }
+          case 85: { // At: Radioactive Medicine
+            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.68, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            drawTrefoil(ctx, 0, 0, s * 0.48, '#1e293b');
+            break;
+          }
+          case 86: { // Rn: Surgical Implants
+            ctx.fillStyle = '#fca5a5'; ctx.strokeStyle = '#991b1b'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.62, s * 0.48, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155';
+            roundRectPath(ctx, -s * 0.26, -s * 0.12, s * 0.52, s * 0.24, s * 0.1); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 87: { // Fr: Laser Atom Traps
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = lw * 1.3;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.75, -s * 0.75); ctx.lineTo(s * 0.75, s * 0.75);
+            ctx.moveTo(s * 0.75, -s * 0.75); ctx.lineTo(-s * 0.75, s * 0.75);
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            break;
+          }
+          case 88: { // Ra: Luminous Watches
+            ctx.fillStyle = '#334155'; ctx.fillRect(-s * 0.28, -s * 0.82, s * 0.56, s * 1.64);
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.arc(0, 0, s * 0.52, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#4ade80'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -s * 0.34); ctx.moveTo(0, 0); ctx.lineTo(s * 0.28, 0); ctx.stroke();
+            break;
+          }
+          case 89: { // Ac: Radioactive Medicine (Syringe)
+            ctx.rotate(-0.6);
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.52, -s * 0.2, s * 0.9, s * 0.4); ctx.strokeRect(-s * 0.52, -s * 0.2, s * 0.9, s * 0.4);
+            ctx.fillStyle = '#4ade80'; ctx.fillRect(-s * 0.15, -s * 0.16, s * 0.48, s * 0.32);
+            ctx.beginPath(); ctx.moveTo(s * 0.38, 0); ctx.lineTo(s * 0.82, 0); ctx.moveTo(-s * 0.75, 0); ctx.lineTo(-s * 0.52, 0); ctx.stroke();
+            break;
+          }
+          case 90: { // Th: Gas Lamp Mantles (Lantern)
+            ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#14532d'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.38, s * 0.3, s * 0.76, s * 0.38); ctx.strokeRect(-s * 0.38, s * 0.3, s * 0.76, s * 0.38);
+            ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ca8a04';
+            ctx.fillRect(-s * 0.3, -s * 0.32, s * 0.6, s * 0.62); ctx.strokeRect(-s * 0.3, -s * 0.32, s * 0.6, s * 0.62);
+            ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(0, -s * 0.32, s * 0.36, Math.PI, 0); ctx.fill();
+            break;
+          }
+          case 91: // Pa: Radioactive Waste
+          case 93: // Np: Nuclear Waste
+          case 97: { // Bk: Radioactive Waste
+            ctx.fillStyle = z === 93 ? '#38bdf8' : '#facc15'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            roundRectPath(ctx, -s * 0.46, -s * 0.62, s * 0.92, s * 1.24, s * 0.1); ctx.fill(); ctx.stroke();
+            drawTrefoil(ctx, 0, 0, s * 0.34, '#0f172a');
+            break;
+          }
+          case 92: { // U: Nuclear Power (Cooling Towers)
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.58, s * 0.65); ctx.quadraticCurveTo(-s * 0.34, 0, -s * 0.42, -s * 0.35);
+            ctx.lineTo(s * 0.14, -s * 0.35); ctx.quadraticCurveTo(s * 0.06, 0, s * 0.3, s * 0.65);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(-s * 0.14, -s * 0.52, s * 0.2, 0, Math.PI * 2); ctx.arc(s * 0.06, -s * 0.6, s * 0.16, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 94: { // Pu: Nuclear Weapons (Mushroom Cloud)
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(-s * 0.22, -s * 0.05, s * 0.44, s * 0.72);
+            ctx.fillStyle = '#fb923c'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.26, s * 0.68, s * 0.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.32, s * 0.42, s * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+          case 95: { // Am: Smoke Detectors
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#475569'; ctx.lineWidth = lw;
+            ctx.beginPath(); ctx.ellipse(0, -s * 0.18, s * 0.72, s * 0.34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(s * 0.26, -s * 0.16, s * 0.08, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.2, s * 0.68); ctx.quadraticCurveTo(0, s * 0.42, -s * 0.14, s * 0.22); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(s * 0.15, s * 0.68); ctx.quadraticCurveTo(s * 0.3, s * 0.42, s * 0.12, s * 0.22); ctx.stroke();
+            break;
+          }
+          case 96: { // Cm: Mineral Analyzers (Mars Rover)
+            ctx.fillStyle = '#d97706'; ctx.fillRect(-s * 0.8, s * 0.42, s * 1.6, s * 0.28);
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = lw;
+            ctx.fillRect(-s * 0.5, -s * 0.12, s * 0.9, s * 0.38); ctx.strokeRect(-s * 0.5, -s * 0.12, s * 0.9, s * 0.38);
+            ctx.fillStyle = '#1e293b';
+            [-0.4, 0, 0.35].forEach(x => { ctx.beginPath(); ctx.arc(x * s, s * 0.36, s * 0.15, 0, Math.PI * 2); ctx.fill(); });
+            ctx.beginPath(); ctx.moveTo(s * 0.22, -s * 0.12); ctx.lineTo(s * 0.22, -s * 0.52); ctx.lineTo(s * 0.44, -s * 0.52); ctx.stroke();
+            break;
+          }
+          case 98: { // Cf: Mineral Analyzers (Drill Rig)
+            ctx.fillStyle = '#b45309'; ctx.fillRect(-s * 0.8, s * 0.25, s * 1.6, s * 0.45);
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = lw * 1.4;
+            ctx.beginPath(); ctx.moveTo(-s * 0.32, s * 0.25); ctx.lineTo(0, -s * 0.68); ctx.lineTo(s * 0.32, s * 0.25); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, -s * 0.5); ctx.lineTo(0, s * 0.6); ctx.stroke();
+            break;
+          }
+          default: { // Superheavy (99-118) subtle atom symbol for Detail Card
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = lw * 1.2;
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.65, s * 0.25, 0.6, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, 0, s * 0.65, s * 0.25, -0.6, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#0c6e9e'; ctx.beginPath(); ctx.arc(0, 0, s * 0.18, 0, Math.PI * 2); ctx.fill();
+            break;
+          }
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 3. CANVAS TEXTURE GENERATORS (Crisp Retina-Quality Graphics)
+      // =========================================================================
+      function wrapTextLines(ctx, text, maxW) {
+        const words = text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < words.length; i++) {
+          const test = cur ? cur + ' ' + words[i] : words[i];
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = words[i];
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function createTileTexture(el, maxAniso) {
+        const w = 320, h = 400;
+        const padX = 12;
+        const maxTextW = w - padX * 2; // 296px strict text width limit
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        // Rich, distinct group background color
+        ctx.fillStyle = el.color;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle 3D bevel shading (top/left highlight, bottom/right shade)
+        const topBevel = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+        topBevel.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+        topBevel.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = topBevel;
+        ctx.fillRect(4, 4, w - 8, h * 0.28);
+
+        const botBevel = ctx.createLinearGradient(0, h * 0.82, 0, h);
+        botBevel.addColorStop(0, 'rgba(15, 23, 42, 0)');
+        botBevel.addColorStop(1, 'rgba(15, 23, 42, 0.1)');
+        ctx.fillStyle = botBevel;
+        ctx.fillRect(4, h * 0.82, w - 8, h * 0.18 - 4);
+
+        // Crisp dark border around tile
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(2.5, 2.5, w - 5, h - 5);
+
+        // ---------------------------------------------------------------------
+        // BAND 1 (y = 8..42): Top-left Symbol & Top-right Atomic Number
+        // ---------------------------------------------------------------------
+        ctx.fillStyle = '#0f172a';
+        ctx.textBaseline = 'middle';
+
+        ctx.font = '800 28px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(el.symbol, padX + 2, 26);
+
+        ctx.font = '800 26px Inter, Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(String(el.z), w - padX - 2, 26);
+
+        // ---------------------------------------------------------------------
+        // BAND 2 (y = 46..84): Larger Element Name with strict auto-scaling
+        // ---------------------------------------------------------------------
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#0f172a';
+        let nameSize = 31;
+        ctx.font = `800 ${nameSize}px Inter, Arial, sans-serif`;
+        while (ctx.measureText(el.name).width > maxTextW && nameSize > 16) {
+          nameSize -= 1;
+          ctx.font = `800 ${nameSize}px Inter, Arial, sans-serif`;
+        }
+        ctx.fillText(el.name, w / 2, 65);
+
+        if (!el.isSuperheavy) {
+          // -------------------------------------------------------------------
+          // BAND 3 (y = 88..316): Strictly clipped Large Crisp Illustration
+          // -------------------------------------------------------------------
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(14, 88, 292, 228);
+          ctx.clip();
+          drawElementIllustration(ctx, el.z, w / 2, 202, 102);
+          ctx.restore();
+
+          // -------------------------------------------------------------------
+          // BAND 4 (y = 320..392): Wrapped Usage Caption with auto-scaling
+          // -------------------------------------------------------------------
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          let useFont = 21;
+          let lines = [];
+          while (useFont >= 14) {
+            ctx.font = `700 ${useFont}px Inter, Arial, sans-serif`;
+            lines = wrapTextLines(ctx, el.use, maxTextW);
+            const tooWide = lines.some(ln => ctx.measureText(ln).width > maxTextW);
+            if (lines.length <= 2 && !tooWide) break;
+            useFont -= 1;
+          }
+          // Guarantee at most 2 lines if extraordinarily long
+          if (lines.length > 2) {
+            lines = [lines[0], lines.slice(1).join(' ')];
+            while (ctx.measureText(lines[1]).width > maxTextW && useFont > 12) {
+              useFont -= 1;
+              ctx.font = `700 ${useFont}px Inter, Arial, sans-serif`;
+            }
+          }
+          const lineH = useFont + 5;
+          const bandCenterY = 356; // Center of y = 320..392
+          const startY = bandCenterY - ((lines.length - 1) * lineH) / 2;
+          lines.forEach((ln, idx) => {
+            ctx.fillText(ln, w / 2, startY + idx * lineH);
+          });
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = maxAniso;
+        tex.encoding = THREE.sRGBEncoding;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createPlaceholderTileTexture(rangeText, titleText, maxAniso) {
+        const w = 320, h = 400;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = COLORS.transition;
+        ctx.fillRect(0, 0, w, h);
+
+        const topBevel = ctx.createLinearGradient(0, 0, 0, h * 0.28);
+        topBevel.addColorStop(0, 'rgba(255, 255, 255, 0.3)');
+        topBevel.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = topBevel;
+        ctx.fillRect(4, 4, w - 8, h * 0.28);
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(2.5, 2.5, w - 5, h - 5);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 36px Inter, Arial, sans-serif';
+        ctx.fillText(rangeText, w / 2, 72);
+
+        ctx.font = '800 34px Inter, Arial, sans-serif';
+        const lines = wrapTextLines(ctx, titleText, w - 36);
+        lines.forEach((ln, i) => {
+          ctx.fillText(ln, w / 2, 195 + i * 42);
+        });
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = maxAniso;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      // Create high-resolution Board Backing Texture (Title, Group Headers, Period Numbers, Footer)
+      function createBoardBackingTexture(boardW, boardH, tileW, tileH, gapX, gapY, gridOriginX, gridOriginY, maxAniso) {
+        const cw = 3072, ch = Math.round(cw * (boardH / boardW));
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+
+        // Crisp matte off-white chart background
+        ctx.fillStyle = '#fcfdfe';
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Helper converting board local (x, y) in meters -> canvas pixels
+        const toPxX = (x) => ((x + boardW / 2) / boardW) * cw;
+        const toPxY = (y) => ((boardH / 2 - y) / boardH) * ch;
+        const colCenterX = (col) => toPxX(gridOriginX + (col - 1) * (tileW + gapX));
+        const rowCenterY = (row) => toPxY(gridOriginY - (row - 1) * (tileH + gapY));
+
+        // 1. Main Title at top
+        ctx.fillStyle = '#0c6e9e';
+        ctx.font = '800 108px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        // 2. Group Labels (Roman Numerals I through XVIII)
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        const drawGroupLabel = (col, rowAbove, lines) => {
+          const x = colCenterX(col);
+          const baseY = rowCenterY(rowAbove) + (tileH / boardH) * ch * 0.42;
+          for (let i = 0; i < lines.length; i++) {
+            const isRomanLine = i === lines.length - 1;
+            ctx.font = isRomanLine
+              ? '800 35px Inter, Arial, sans-serif'
+              : '700 31px Inter, Arial, sans-serif';
+            const y = baseY - (lines.length - 1 - i) * 39;
+            ctx.fillText(lines[i], x, y);
+          }
+        };
+
+        drawGroupLabel(1, 0, ['Alkali', 'Metals', 'Group I']);
+        drawGroupLabel(2, 1, ['Alkali', 'Earth', 'Metals', 'II']);
+        drawGroupLabel(13, 1, ['Boron', 'Group', 'XIII']);
+        drawGroupLabel(14, 1, ['Carbon', 'Group', 'XIV']);
+        drawGroupLabel(15, 1, ['Nitrogen', 'Group', 'XV']);
+        drawGroupLabel(16, 1, ['Oxygen', 'Group', 'XVI']);
+        drawGroupLabel(17, 1, ['Halogens', 'XVII']);
+        drawGroupLabel(18, 0, ['Noble', 'Gases', 'XVIII']);
+
+        // Transition Metals spanning III..XII
+        const tmCenterX = (colCenterX(3) + colCenterX(12)) / 2;
+        const tmY = rowCenterY(3) - (tileH / boardH) * ch * 0.05;
+        ctx.font = '800 38px Inter, Arial, sans-serif';
+        ctx.fillText('Transition Metals', tmCenterX, tmY);
+
+        // Line under Transition Metals + Roman numerals III..XII
+        const numY = rowCenterY(3) + (tileH / boardH) * ch * 0.38;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(colCenterX(3) - 65, tmY + 26);
+        ctx.lineTo(colCenterX(12) + 65, tmY + 26);
+        ctx.stroke();
+
+        ctx.font = '800 36px Inter, Arial, sans-serif';
+        for (let g = 3; g <= 12; g++) {
+          ctx.fillText(ROMAN_NUMERALS[g], colCenterX(g), numY);
+        }
+
+        // 3. Period Numbers (1..7 on left & right)
+        const leftPeriodX = colCenterX(1) - (tileW / boardW) * cw * 0.85;
+        const rightPeriodX = colCenterX(18) + (tileW / boardW) * cw * 0.85;
+        ctx.font = '700 32px Inter, Arial, sans-serif';
+        ctx.fillStyle = '#0f172a';
+        for (let p = 1; p <= 7; p++) {
+          const py = rowCenterY(p);
+          ctx.fillText(String(p), leftPeriodX, py);
+          ctx.fillText(String(p), rightPeriodX, py);
+        }
+
+        // "Periods ↓" vertical label at top-left
+        ctx.save();
+        ctx.translate(leftPeriodX, rowCenterY(0.25));
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = '700 28px Inter, Arial, sans-serif';
+        ctx.fillText('← Periods', 0, 0);
+        ctx.restore();
+
+        // Period 8 subtle reference ("8" and "119 120 121...")
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 28px Inter, Arial, sans-serif';
+        const p8y = rowCenterY(7.68);
+        ctx.fillText('8', leftPeriodX, p8y);
+        ctx.font = '600 24px Inter, Arial, sans-serif';
+        ctx.fillText('119', colCenterX(1) + 40, p8y - 12);
+        ctx.fillText('120', colCenterX(2) + 40, p8y - 12);
+        ctx.fillText('121...', colCenterX(3) + 12, p8y - 12);
+
+        // 4. Lanthanides & Actinides side labels + right period numbers 6, 7
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 34px Inter, Arial, sans-serif';
+        ctx.textAlign = 'right';
+        const fLabelX = colCenterX(4) - (tileW / boardW) * cw * 0.72;
+        const lanY = rowCenterY(8.35);
+        const actY = rowCenterY(9.35);
+        ctx.fillText('Rare', fLabelX, lanY - 38);
+        ctx.fillText('Earth', fLabelX, lanY);
+        ctx.fillText('Metals', fLabelX, lanY + 38);
+
+        ctx.fillText('Actinide', fLabelX, actY - 18);
+        ctx.fillText('Metals', fLabelX, actY + 22);
+
+        ctx.textAlign = 'center';
+        ctx.fillText('6', rightPeriodX, lanY);
+        ctx.fillText('7', rightPeriodX, actY);
+
+        // 5. Footer credit
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 26px Inter, Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('© 2005-2016 Keith Enevoldsen  •  elements.wlonk.com  •  Creative Commons Attribution-ShareAlike 4.0  •  3D Lab Edition', colCenterX(18) + 60, ch - 42);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = maxAniso;
+        tex.encoding = THREE.sRGBEncoding;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      // Spanning overlay text texture for Superheavy Elements (104-118) and Trans-californium (99-103)
+      function createBannerOverlayTexture(title, subtitle, widthPx, heightPx, maxAniso) {
+        const canvas = document.createElement('canvas');
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, widthPx, heightPx);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (title) {
+          ctx.font = '800 54px Inter, Arial, sans-serif';
+          ctx.fillText(title, widthPx / 2, heightPx * 0.38);
+          ctx.font = '600 34px Inter, Arial, sans-serif';
+          ctx.fillStyle = '#334155';
+          ctx.fillText(subtitle, widthPx / 2, heightPx * 0.76);
+        } else {
+          ctx.font = '600 32px Inter, Arial, sans-serif';
+          ctx.fillStyle = '#334155';
+          ctx.fillText(subtitle, widthPx / 2, heightPx * 0.62);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = maxAniso;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      // Procedural light-wood laboratory workbench texture
+      function createLabWoodTexture(maxAniso) {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#e6d5be';
+        ctx.fillRect(0, 0, 1024, 512);
+        for (let i = 0; i < 160; i++) {
+          const y = Math.random() * 512;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(180, 146, 108, 0.12)' : 'rgba(255, 248, 236, 0.14)';
+          ctx.fillRect(0, y, 1024, 2 + Math.random() * 5);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2);
+        tex.anisotropy = maxAniso;
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      // =========================================================================
+      // 4. THREE.JS 3D VIRTUAL LABORATORY SCENE SETUP
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#e8eef4');
+      scene.fog = new THREE.Fog('#e8eef4', 32, 68);
+
+      const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+      camera.position.set(0, 0.4, 21.5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+      // OrbitControls
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.rotateSpeed = 0.72;
+      controls.zoomSpeed = 0.9;
+      controls.panSpeed = 0.8;
+      controls.minDistance = 4.2;
+      controls.maxDistance = 36;
+      controls.maxPolarAngle = Math.PI * 0.56;
+      controls.target.set(0, 0.1, 0);
+
+      // Studio Lab Lighting
+      const hemiLight = new THREE.HemisphereLight('#ffffff', '#cbd5e1', 0.88);
+      hemiLight.position.set(0, 20, 0);
+      scene.add(hemiLight);
+
+      const keyLight = new THREE.DirectionalLight('#fffdf9', 0.82);
+      keyLight.position.set(8, 15, 16);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 2048;
+      keyLight.shadow.mapSize.height = 2048;
+      keyLight.shadow.camera.near = 2;
+      keyLight.shadow.camera.far = 45;
+      const d = 14;
+      keyLight.shadow.camera.left = -d;
+      keyLight.shadow.camera.right = d;
+      keyLight.shadow.camera.top = d;
+      keyLight.shadow.camera.bottom = -d;
+      keyLight.shadow.bias = -0.0005;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight('#dbeafe', 0.36);
+      fillLight.position.set(-12, 6, 10);
+      scene.add(fillLight);
+
+      // =========================================================================
+      // 5. BUILD 3D PERIODIC TABLE DISPLAY BOARD
+      // =========================================================================
+      const boardGroup = new THREE.Group();
+      scene.add(boardGroup);
+
+      // Dimensions in 3D world units (meters-like scale, matching 320x400 ratio)
+      const tileW = 0.86;
+      const tileH = 1.075;
+      const tileD = 0.09;
+      const gapX = 0.03;
+      const gapY = 0.03;
+
+      const gridW = 18 * tileW + 17 * gapX;
+      const boardW = gridW + 1.55;
+      const boardH = 12.45;
+      const boardD = 0.18;
+
+      const gridOriginX = -gridW / 2 + tileW / 2;
+      const gridOriginY = boardH / 2 - 2.02;
+
+      // Backing Panel
+      const backingTex = createBoardBackingTexture(boardW, boardH, tileW, tileH, gapX, gapY, gridOriginX, gridOriginY, maxAniso);
+      const backingSideMat = new THREE.MeshStandardMaterial({ color: '#d8e0e8', roughness: 0.45, metalness: 0.15 });
+      const backingFrontMat = new THREE.MeshStandardMaterial({ map: backingTex, roughness: 0.55, metalness: 0.02 });
+      const backingMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(boardW, boardH, boardD),
+        [backingSideMat, backingSideMat, backingSideMat, backingSideMat, backingFrontMat, backingSideMat]
+      );
+      backingMesh.position.z = -boardD / 2;
+      backingMesh.receiveShadow = true;
+      backingMesh.castShadow = true;
+      boardGroup.add(backingMesh);
+
+      // Brushed Aluminum Frame around the board
+      const frameMat = new THREE.MeshStandardMaterial({ color: '#b8c4d0', roughness: 0.32, metalness: 0.78 });
+      const bracketMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.38, metalness: 0.65 });
+      const ft = 0.18; // frame thickness
+      const fd = 0.28; // frame depth
+
+      const topBar = new THREE.Mesh(new THREE.BoxGeometry(boardW + ft * 2, ft, fd), frameMat);
+      topBar.position.set(0, boardH / 2 + ft / 2, -0.02);
+      topBar.castShadow = true;
+      const botBar = new THREE.Mesh(new THREE.BoxGeometry(boardW + ft * 2, ft, fd), frameMat);
+      botBar.position.set(0, -boardH / 2 - ft / 2, -0.02);
+      botBar.castShadow = true;
+      const leftBar = new THREE.Mesh(new THREE.BoxGeometry(ft, boardH, fd), frameMat);
+      leftBar.position.set(-boardW / 2 - ft / 2, 0, -0.02);
+      leftBar.castShadow = true;
+      const rightBar = new THREE.Mesh(new THREE.BoxGeometry(ft, boardH, fd), frameMat);
+      rightBar.position.set(boardW / 2 + ft / 2, 0, -0.02);
+      rightBar.castShadow = true;
+      boardGroup.add(topBar, botBar, leftBar, rightBar);
+
+      // Corner Brackets
+      const cornerCoords = [
+        [-boardW / 2 - ft / 2, boardH / 2 + ft / 2],
+        [boardW / 2 + ft / 2, boardH / 2 + ft / 2],
+        [-boardW / 2 - ft / 2, -boardH / 2 - ft / 2],
+        [boardW / 2 + ft / 2, -boardH / 2 - ft / 2]
+      ];
+      cornerCoords.forEach(([cx, cy]) => {
+        const br = new THREE.Mesh(new THREE.BoxGeometry(ft * 1.45, ft * 1.45, fd + 0.04), bracketMat);
+        br.position.set(cx, cy, -0.02);
+        boardGroup.add(br);
+      });
+
+      // Overhead Sleek LED Gallery Light Bar
+      const ledHousing = new THREE.Mesh(new THREE.BoxGeometry(boardW * 0.72, 0.1, 0.22), bracketMat);
+      ledHousing.position.set(0, boardH / 2 + 0.42, 0.65);
+      const ledStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(boardW * 0.68, 0.03, 0.1),
+        new THREE.MeshBasicMaterial({ color: '#f8fdff' })
+      );
+      ledStrip.position.set(0, boardH / 2 + 0.36, 0.65);
+      // Support arms for LED bar
+      [-boardW * 0.28, boardW * 0.28].forEach(ax => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.75), frameMat);
+        arm.position.set(ax, boardH / 2 + 0.42, 0.3);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), frameMat);
+        post.position.set(ax, boardH / 2 + 0.24, -0.04);
+        boardGroup.add(arm, post);
+      });
+      boardGroup.add(ledHousing, ledStrip);
+
+      // Create Element Tiles (118 interactive 3D blocks + 2 placeholder tiles)
+      const tileGeo = new THREE.BoxGeometry(tileW, tileH, tileD);
+      const tileMeshes = [];
+      const tileMap = new Map();
+
+      function getGridPosition(col, row) {
+        return {
+          x: gridOriginX + (col - 1) * (tileW + gapX),
+          y: gridOriginY - (row - 1) * (tileH + gapY)
+        };
+      }
+
+      ELEMENTS.forEach(el => {
+        const frontTex = createTileTexture(el, maxAniso);
+        const sideMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(el.color).multiplyScalar(0.76),
+          roughness: 0.42,
+          metalness: 0.12
+        });
+        const frontMat = new THREE.MeshStandardMaterial({
+          map: frontTex,
+          roughness: 0.38,
+          metalness: 0.04,
+          emissive: new THREE.Color('#000000'),
+          emissiveIntensity: 0
+        });
+
+        const mesh = new THREE.Mesh(tileGeo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+        const pos = getGridPosition(el.col, el.row);
+        mesh.position.set(pos.x, pos.y, tileD / 2);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData = {
+          element: el,
+          baseZ: tileD / 2,
+          targetZ: tileD / 2,
+          frontMat,
+          sideMat
+        };
+        boardGroup.add(mesh);
+        tileMeshes.push(mesh);
+        tileMap.set(el.z, mesh);
+      });
+
+      // Placeholder Tiles (57-71 Rare Earth Metals & 89-103 Actinide Metals)
+      const placeholders = [
+        { col: 3, row: 6, range: '57 - 71', title: 'Rare Earth Metals', cat: 'lanthanide' },
+        { col: 3, row: 7, range: '89 - 103', title: 'Actinide Metals', cat: 'actinide' }
+      ];
+      placeholders.forEach(ph => {
+        const tex = createPlaceholderTileTexture(ph.range, ph.title, maxAniso);
+        const sideMat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(COLORS.transition).multiplyScalar(0.76),
+          roughness: 0.44,
+          metalness: 0.1
+        });
+        const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.04 });
+        const mesh = new THREE.Mesh(tileGeo, [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat]);
+        const pos = getGridPosition(ph.col, ph.row);
+        mesh.position.set(pos.x, pos.y, tileD / 2);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData = { isPlaceholder: true, cat: ph.cat };
+        boardGroup.add(mesh);
+      });
+
+      // Spanning Banners over Superheavy (104-118) & Trans-californium (99-103)
+      const shStartX = getGridPosition(4, 7).x - tileW / 2;
+      const shEndX = getGridPosition(18, 7).x + tileW / 2;
+      const shW = shEndX - shStartX;
+      const shBannerTex = createBannerOverlayTexture(
+        'Superheavy Elements',
+        'radioactive, never found in nature, no uses except atomic research',
+        1800, 220, maxAniso
+      );
+      const shBannerMat = new THREE.MeshBasicMaterial({ map: shBannerTex, transparent: true, depthWrite: false });
+      const shBanner = new THREE.Mesh(new THREE.PlaneGeometry(shW, tileH * 0.56), shBannerMat);
+      shBanner.position.set((shStartX + shEndX) / 2, getGridPosition(4, 7).y - tileH * 0.16, tileD + 0.008);
+      boardGroup.add(shBanner);
+
+      const tcStartX = getGridPosition(14, 9.35).x - tileW / 2;
+      const tcEndX = getGridPosition(18, 9.35).x + tileW / 2;
+      const tcW = tcEndX - tcStartX;
+      const tcBannerTex = createBannerOverlayTexture(
+        '',
+        'radioactive, never found in nature, no uses except atomic research',
+        1200, 180, maxAniso
+      );
+      const tcBannerMat = new THREE.MeshBasicMaterial({ map: tcBannerTex, transparent: true, depthWrite: false });
+      const tcBanner = new THREE.Mesh(new THREE.PlaneGeometry(tcW, tileH * 0.48), tcBannerMat);
+      tcBanner.position.set((tcStartX + tcEndX) / 2, getGridPosition(14, 9.35).y - tileH * 0.2, tileD + 0.008);
+      boardGroup.add(tcBanner);
+
+      // =========================================================================
+      // 6. VIRTUAL LABORATORY WORKBENCH & STUDIO ENVIRONMENT
+      // =========================================================================
+      const labEnvGroup = new THREE.Group();
+      scene.add(labEnvGroup);
+
+      // Support Stand Legs under the Display Board
+      const standY = -boardH / 2 - ft;
+      [-boardW * 0.34, boardW * 0.34].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.35, 20), frameMat);
+        leg.position.set(lx, standY - 0.67, -0.02);
+        leg.castShadow = true;
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 1.8), bracketMat);
+        foot.position.set(lx, standY - 1.32, 0.08);
+        foot.castShadow = true;
+        foot.receiveShadow = true;
+        labEnvGroup.add(leg, foot);
+      });
+
+      // Clean Light-Wood Lab Workbench Surface
+      const tableY = standY - 1.56;
+      const woodTex = createLabWoodTexture(maxAniso);
+      const tableMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.62, metalness: 0.04 });
+      const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(30, 0.38, 12), tableMat);
+      tableMesh.position.set(0, tableY, 1.6);
+      tableMesh.receiveShadow = true;
+      labEnvGroup.add(tableMesh);
+
+      // Subtle Lab Glassware Props on far edges (unobtrusive)
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: '#e0f2fe',
+        roughness: 0.1,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0.45
+      });
+      const liquidMat1 = new THREE.MeshStandardMaterial({ color: '#0ea5e9', roughness: 0.2, transparent: true, opacity: 0.78 });
+      const liquidMat2 = new THREE.MeshStandardMaterial({ color: '#10b981', roughness: 0.2, transparent: true, opacity: 0.78 });
+
+      // Left Erlenmeyer Flask
+      const flaskGroup = new THREE.Group();
+      const flaskBody = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.35, 28), glassMat);
+      flaskBody.position.y = 0.68;
+      const flaskNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.55, 20), glassMat);
+      flaskNeck.position.y = 1.48;
+      const flaskLiq = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.65, 24), liquidMat1);
+      flaskLiq.position.y = 0.34;
+      flaskGroup.add(flaskBody, flaskNeck, flaskLiq);
+      flaskGroup.position.set(-boardW / 2 - 1.8, tableY + 0.19, 1.6);
+      labEnvGroup.add(flaskGroup);
+
+      // Right Glass Beaker
+      const beakerGroup = new THREE.Group();
+      const beakerBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.2, 24, 1, true), glassMat);
+      beakerBody.position.y = 0.6;
+      const beakerLiq = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.68, 24), liquidMat2);
+      beakerLiq.position.y = 0.36;
+      beakerGroup.add(beakerBody, beakerLiq);
+      beakerGroup.position.set(boardW / 2 + 1.8, tableY + 0.19, 1.4);
+      labEnvGroup.add(beakerGroup);
+
+      // =========================================================================
+      // 7. INTERACTION STATE, RAYCASTING & CAMERA ANIMATION
+      // =========================================================================
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2(-99, -99);
+      let hoveredMesh = null;
+      let selectedZ = null;
+      let activeCategory = 'all';
+      let searchQuery = '';
+      let isPointerDown = false;
+      let pointerDownPos = { x: 0, y: 0 };
+
+      // Smooth Camera Transition Target
+      let camAnim = null;
+      function animateCameraTo(pos, target, duration = 680) {
+        camAnim = {
+          startPos: camera.position.clone(),
+          endPos: new THREE.Vector3(pos.x, pos.y, pos.z),
+          startTarget: controls.target.clone(),
+          endTarget: new THREE.Vector3(target.x, target.y, target.z),
+          startTime: performance.now(),
+          duration
+        };
+      }
+
+      // Compute ideal default camera distance based on viewport aspect
+      function getFitDistance() {
+        const aspect = window.innerWidth / window.innerHeight;
+        const base = aspect < 1 ? 34 : (aspect < 1.35 ? 25.5 : 21.2);
+        return base;
+      }
+
+      function setCameraPreset(preset) {
+        const dist = getFitDistance();
+        if (preset === 'front' || preset === 'reset') {
+          animateCameraTo({ x: 0, y: 0.15, z: dist }, { x: 0, y: 0.1, z: 0 });
+        } else if (preset === 'iso') {
+          animateCameraTo({ x: dist * 0.42, y: dist * 0.24, z: dist * 0.88 }, { x: 0, y: -0.2, z: 0 });
+        }
+      }
+
+      // Apply initial responsive fit
+      camera.position.set(0, 0.15, getFitDistance());
+
+      // Check if an element matches active filter + search
+      function matchesFilter(el) {
+        const catOk = activeCategory === 'all' || el.cat === activeCategory;
+        if (!catOk) return false;
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (
+          el.symbol.toLowerCase().includes(q) ||
+          el.name.toLowerCase().includes(q) ||
+          el.use.toLowerCase().includes(q) ||
+          String(el.z) === q
+        );
+      }
+
+      function updateTilesTargets() {
+        const hasFilter = activeCategory !== 'all' || searchQuery.length > 0;
+        let anySuperheavyActive = false;
+
+        tileMeshes.forEach(mesh => {
+          const el = mesh.userData.element;
+          const isMatch = matchesFilter(el);
+          const isHovered = mesh === hoveredMesh;
+          const isSelected = el.z === selectedZ;
+
+          let targetZ = mesh.userData.baseZ;
+          if (hasFilter && isMatch) targetZ += 0.22;
+          if (isHovered) targetZ += 0.15;
+          if (isSelected) targetZ += 0.28;
+          mesh.userData.targetZ = targetZ;
+
+          // Visual highlight / dimming
+          if (hasFilter && !isMatch && !isSelected) {
+            mesh.userData.frontMat.color.setHex(0x8894a0);
+            mesh.userData.frontMat.emissive.setHex(0x000000);
+            mesh.userData.frontMat.emissiveIntensity = 0;
+          } else {
+            mesh.userData.frontMat.color.setHex(0xffffff);
+            if (isSelected) {
+              mesh.userData.frontMat.emissive.setHex(0x0c6e9e);
+              mesh.userData.frontMat.emissiveIntensity = 0.22;
+            } else if (isHovered) {
+              mesh.userData.frontMat.emissive.setHex(0x38bdf8);
+              mesh.userData.frontMat.emissiveIntensity = 0.16;
+            } else {
+              mesh.userData.frontMat.emissive.setHex(0x000000);
+              mesh.userData.frontMat.emissiveIntensity = 0;
+            }
+          }
+
+          if (el.isSuperheavy && (isHovered || isSelected || (hasFilter && isMatch))) {
+            anySuperheavyActive = true;
+          }
+        });
+
+        // Gently hide spanning banners if user is inspecting individual superheavy tiles
+        shBannerMat.opacity = anySuperheavyActive ? 0.18 : 1.0;
+        tcBannerMat.opacity = anySuperheavyActive ? 0.18 : 1.0;
+      }
+
+      // =========================================================================
+      // 8. UI CONTROLS, TOOLTIP, DETAIL CARD & BOHR ATOM ANIMATION
+      // =========================================================================
+      const tooltipEl = document.getElementById('hover-tooltip');
+      const ttSymbol = document.getElementById('tt-symbol');
+      const ttNumber = document.getElementById('tt-number');
+      const ttName = document.getElementById('tt-name');
+      const ttUse = document.getElementById('tt-use');
+
+      const detailCard = document.getElementById('detail-card');
+      const detailIconCanvas = document.getElementById('detail-icon-canvas');
+      const bohrCanvas = document.getElementById('bohr-canvas');
+      const bohrCtx = bohrCanvas.getContext('2d');
+      let currentBohrShells = [2, 8, 18, 32, 18, 1];
+      let currentBohrSymbol = 'Au';
+
+      function openElementDetail(z, focusCam = true) {
+        const mesh = tileMap.get(z);
+        if (!mesh) return;
+        const el = mesh.userData.element;
+        selectedZ = z;
+        updateTilesTargets();
+
+        // Populate Detail Card
+        document.getElementById('detail-z').textContent = el.z;
+        document.getElementById('detail-symbol').textContent = el.symbol;
+        document.getElementById('detail-symbol-box').style.background = el.color;
+        document.getElementById('detail-name').textContent = el.name;
+        document.getElementById('detail-cat').textContent = CATEGORY_LABELS[el.cat]?.label || el.cat;
+        document.getElementById('detail-meta').textContent = `Khối lượng: ${el.mass} u • Nhóm ${ROMAN_NUMERALS[el.group]} • Chu kỳ ${el.period}`;
+        document.getElementById('detail-use').textContent = el.use;
+        document.getElementById('detail-use-vi').textContent = el.isSuperheavy
+          ? 'Nguyên tố siêu nặng phóng xạ nhân tạo, chỉ dùng trong nghiên cứu nguyên tử.'
+          : `Ứng dụng tiêu biểu của ${el.name} (${el.symbol}) trong đời sống & khoa học.`;
+
+        // Draw crisp enlarged illustration
+        const ictx = detailIconCanvas.getContext('2d');
+        ictx.clearRect(0, 0, detailIconCanvas.width, detailIconCanvas.height);
+        ictx.fillStyle = el.color;
+        ictx.fillRect(0, 0, detailIconCanvas.width, detailIconCanvas.height);
+        drawElementIllustration(ictx, el.z, 80, 80, 68);
+
+        // Setup Bohr visualizer
+        currentBohrShells = getElectronShells(el.z);
+        currentBohrSymbol = el.symbol;
+        document.getElementById('detail-shells-text').textContent = currentBohrShells.join(', ');
+
+        detailCard.classList.remove('hidden-card');
+
+        if (focusCam) {
+          const p = mesh.position;
+          const offsetX = window.innerWidth > 640 ? 1.4 : 0;
+          animateCameraTo(
+            { x: p.x + offsetX, y: p.y + 0.25, z: 7.4 },
+            { x: p.x + offsetX * 0.5, y: p.y, z: 0.1 },
+            620
+          );
+        }
+      }
+
+      function closeElementDetail() {
+        selectedZ = null;
+        detailCard.classList.add('hidden-card');
+        updateTilesTargets();
+      }
+
+      // Draw animated Bohr atom inside detail card
+      function drawBohrAtom(timeSec) {
+        if (detailCard.classList.contains('hidden-card')) return;
+        const w = bohrCanvas.width, h = bohrCanvas.height;
+        const cx = w / 2, cy = h / 2;
+        bohrCtx.clearRect(0, 0, w, h);
+
+        const shells = currentBohrShells;
+        const maxR = Math.min(w, h) * 0.44;
+        const minR = 24;
+        const step = shells.length > 1 ? (maxR - minR) / (shells.length - 1) : 0;
+
+        // Nucleus
+        const nucGrad = bohrCtx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 15);
+        nucGrad.addColorStop(0, '#7dd3fc');
+        nucGrad.addColorStop(1, '#0c6e9e');
+        bohrCtx.fillStyle = nucGrad;
+        bohrCtx.beginPath();
+        bohrCtx.arc(cx, cy, 14, 0, Math.PI * 2);
+        bohrCtx.fill();
+
+        bohrCtx.fillStyle = '#ffffff';
+        bohrCtx.font = 'bold 11px Inter, sans-serif';
+        bohrCtx.textAlign = 'center';
+        bohrCtx.textBaseline = 'middle';
+        bohrCtx.fillText(currentBohrSymbol, cx, cy + 0.5);
+
+        // Orbit rings & electrons
+        shells.forEach((count, sIdx) => {
+          const r = minR + sIdx * step;
+          bohrCtx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+          bohrCtx.lineWidth = 1.1;
+          bohrCtx.beginPath();
+          bohrCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          bohrCtx.stroke();
+
+          const speed = (sIdx % 2 === 0 ? 1 : -1) * (0.85 / (1 + sIdx * 0.35));
+          for (let e = 0; e < count; e++) {
+            const angle = (e / count) * Math.PI * 2 + timeSec * speed;
+            const ex = cx + Math.cos(angle) * r;
+            const ey = cy + Math.sin(angle) * r;
+            bohrCtx.fillStyle = sIdx === shells.length - 1 ? '#fde047' : '#38bdf8';
+            bohrCtx.beginPath();
+            bohrCtx.arc(ex, ey, 2.8, 0, Math.PI * 2);
+            bohrCtx.fill();
+          }
+        });
+      }
+
+      // Build Filter Chips
+      const filterChipsContainer = document.getElementById('filter-chips');
+      Object.entries(CATEGORY_LABELS).forEach(([key, cfg]) => {
+        const btn = document.createElement('button');
+        btn.dataset.cat = key;
+        btn.className = 'filter-chip shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95 border border-black/10 flex items-center gap-1.5';
+        if (key === 'all') {
+          btn.style.background = '#0c6e9e';
+          btn.style.color = '#ffffff';
+        } else {
+          btn.style.background = cfg.color;
+          btn.style.color = '#0f172a';
+        }
+        btn.textContent = cfg.label;
+        btn.addEventListener('click', () => setCategoryFilter(key));
+        filterChipsContainer.appendChild(btn);
+      });
+
+      function setCategoryFilter(cat) {
+        activeCategory = cat;
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          const isAct = btn.dataset.cat === cat;
+          btn.style.outline = isAct ? '2.5px solid #0c6e9e' : 'none';
+          btn.style.transform = isAct ? 'scale(1.03)' : 'scale(1)';
+          btn.style.opacity = (cat === 'all' || isAct) ? '1' : '0.68';
+        });
+        updateTilesTargets();
+      }
+
+      // Bottom Control Drawer Toggle (Collapsed by default)
+      const controlDrawer = document.getElementById('control-drawer');
+      const toggleBtn = document.getElementById('btn-toggle-controls');
+      const toggleChevron = document.getElementById('toggle-chevron');
+      let drawerOpen = false;
+
+      function setDrawerOpen(open) {
+        drawerOpen = open;
+        controlDrawer.classList.toggle('collapsed', !open);
+        toggleChevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      toggleBtn.addEventListener('click', () => setDrawerOpen(!drawerOpen));
+
+      // Top-right quick buttons
+      document.getElementById('btn-quick-search').addEventListener('click', () => {
+        setDrawerOpen(true);
+        setTimeout(() => document.getElementById('search-input').focus(), 220);
+      });
+      document.getElementById('btn-quick-reset').addEventListener('click', () => {
+        closeElementDetail();
+        setCameraPreset('reset');
+      });
+
+      // Camera preset buttons
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+      });
+
+      // Toggle Lab Environment
+      const btnToggleLab = document.getElementById('btn-toggle-lab');
+      let labVisible = true;
+      function setLabEnvironment(visible) {
+        labVisible = visible;
+        labEnvGroup.visible = visible;
+        btnToggleLab.textContent = visible ? 'Bàn thí nghiệm: Bật' : 'Bàn thí nghiệm: Tắt';
+      }
+      btnToggleLab.addEventListener('click', () => setLabEnvironment(!labVisible));
+
+      // Search Input
+      const searchInput = document.getElementById('search-input');
+      const btnClearSearch = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim();
+        btnClearSearch.classList.toggle('hidden', !searchQuery);
+        updateTilesTargets();
+      });
+      btnClearSearch.addEventListener('click', () => {
+        searchInput.value = '';
+        searchQuery = '';
+        btnClearSearch.classList.add('hidden');
+        updateTilesTargets();
+      });
+
+      // Detail Card buttons
+      document.getElementById('btn-close-detail').addEventListener('click', closeElementDetail);
+      document.getElementById('btn-prev-el').addEventListener('click', () => {
+        if (selectedZ !== null) openElementDetail(selectedZ > 1 ? selectedZ - 1 : 118, true);
+      });
+      document.getElementById('btn-next-el').addEventListener('click', () => {
+        if (selectedZ !== null) openElementDetail(selectedZ < 118 ? selectedZ + 1 : 1, true);
+      });
+
+      // =========================================================================
+      // 9. POINTER EVENTS (Hover & Click on 3D Tiles)
+      // =========================================================================
+      const domEl = renderer.domElement;
+
+      function updatePointerCoords(clientX, clientY) {
+        const rect = domEl.getBoundingClientRect();
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      domEl.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        camAnim = null; // Allow user to interrupt camera transition smoothly
+      });
+
+      domEl.addEventListener('pointermove', (e) => {
+        updatePointerCoords(e.clientX, e.clientY);
+        if (isPointerDown) {
+          tooltipEl.style.opacity = '0';
+          return;
+        }
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(tileMeshes, false);
+        const hitMesh = hits.length > 0 ? hits[0].object : null;
+
+        if (hitMesh !== hoveredMesh) {
+          hoveredMesh = hitMesh;
+          updateTilesTargets();
+          domEl.style.cursor = hoveredMesh ? 'pointer' : 'grab';
+        }
+
+        if (hoveredMesh) {
+          const el = hoveredMesh.userData.element;
+          ttSymbol.textContent = el.symbol;
+          ttNumber.textContent = `#${el.z}`;
+          ttName.textContent = el.name;
+          ttUse.textContent = el.use;
+          const tx = Math.min(window.innerWidth - 240, e.clientX + 16);
+          const ty = Math.max(12, e.clientY - 58);
+          tooltipEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          tooltipEl.style.opacity = '1';
+        } else {
+          tooltipEl.style.opacity = '0';
+        }
+      });
+
+      domEl.addEventListener('pointerup', (e) => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist < 6) {
+          updatePointerCoords(e.clientX, e.clientY);
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(tileMeshes, false);
+          if (hits.length > 0) {
+            const el = hits[0].object.userData.element;
+            openElementDetail(el.z, true);
+          }
+        }
+      });
+
+      domEl.addEventListener('pointerleave', () => {
+        hoveredMesh = null;
+        tooltipEl.style.opacity = '0';
+        updateTilesTargets();
+      });
+
+      // Keyboard Escape to close detail card
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeElementDetail();
+      });
+
+      // Resize Handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // =========================================================================
+      // 10. ANIMATION LOOP & PUBLIC MODULE API
+      // =========================================================================
+      function animate() {
+        requestAnimationFrame(animate);
+        const now = performance.now();
+
+        // Smooth camera interpolation
+        if (camAnim) {
+          const t = Math.min(1, (now - camAnim.startTime) / camAnim.duration);
+          const ease = 1 - Math.pow(1 - t, 3);
+          camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+          controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+          if (t >= 1) camAnim = null;
+        }
+
+        // Smooth Z-axis spring interpolation for all 118 tiles
+        for (let i = 0; i < tileMeshes.length; i++) {
+          const m = tileMeshes[i];
+          const dz = m.userData.targetZ - m.position.z;
+          if (Math.abs(dz) > 0.0005) {
+            m.position.z += dz * 0.16;
+          }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+        drawBohrAtom(now * 0.001);
+      }
+
+      // Expose clean global API for embedding into a larger 3D Virtual Lab project
+      window.PeriodicTable3DModule = {
+        getGroup: () => boardGroup,
+        getLabEnvironment: () => labEnvGroup,
+        focusElement: (z) => openElementDetail(Number(z), true),
+        filterGroup: (cat) => setCategoryFilter(cat || 'all'),
+        resetView: () => { closeElementDetail(); setCameraPreset('reset'); },
+        setLabEnvironment
+      };
+
+      window.onload = function () {
+        const loader = document.getElementById('loading-screen');
+        if (loader) {
+          loader.style.opacity = '0';
+          setTimeout(() => loader.remove(), 460);
+        }
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>

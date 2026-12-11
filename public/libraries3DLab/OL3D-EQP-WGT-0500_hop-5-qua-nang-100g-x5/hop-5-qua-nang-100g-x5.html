@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OL3D HTML Module — Hộp 5 quả nặng 100 g (100g × 5)</title>
+
+  <script id="ol3d-module-manifest" type="application/json">
+  {
+    "schemaVersion": "1.0",
+    "moduleSpecVersion": "OL3D-HTML-MODULE-v2.4",
+    "moduleId": "OL3D-EQP-WGT-0500",
+    "slug": "hop-5-qua-nang-100g-x5",
+    "name": "Hộp 5 quả nặng 100 g (100g × 5)",
+    "category": "mass-measurement",
+    "version": "1.0.0",
+    "asset": {
+      "assetId": "OL3D-EQP-WGT-0500",
+      "slug": "hop-5-qua-nang-100g-x5",
+      "name": {
+        "vi": "Hộp 5 quả nặng 100 g (100g × 5)",
+        "en": "5 × 100 g Hooked Weight Set in Storage Box"
+      },
+      "kind": "equipment",
+      "subject": "physics",
+      "category": "mass-measurement",
+      "categoryIds": ["mass-measurement", "solid-specimens"],
+      "equipmentGroupG": "G02",
+      "physicsFidelityLevel": "L2",
+      "tags": [
+        "hop-qua-nang",
+        "100g-x-5",
+        "qua-nang-co-moc",
+        "khoi-luong",
+        "khtn-8",
+        "khtn-9",
+        "thong-tu-38"
+      ],
+      "summary": "Bộ hộp nhựa kỹ thuật màu xanh dương sáng (mặt trước in nhãn 100g*5, nắp mở ngửa về phía sau -Z) gồm 5 hốc tròn giữ 5 quả nặng trụ kim loại sáng bóng vát mép có móc treo trên đỉnh. Mỗi quả mang khối lượng danh định 100 g (tổng tối đa 500 g), hỗ trợ lấy ra/đặt vào 0–5 quả. Trạng thái hình học và đo lường giữ ở mức chưa kiểm định riêng (not-verified / in-review), kèm ghi chú dung sai tham chiếu OIML R111.",
+      "textbookRef": {
+        "bookTitle": "SGK Khoa học tự nhiên 8–9 · Danh mục Thông tư 38/2021/TT-BGDĐT",
+        "chapter": "Thực hành đo khối lượng, lực kéo và xác định khối lượng riêng",
+        "lesson": "Sử dụng bộ 5 quả nặng 100 g với cân điện tử, lực kế lò xo và bình chia độ",
+        "figureRef": "Thiết bị dùng chung KHTN THCS (100g × 5)",
+        "standardFunction": "Cung cấp các mức tải trọng danh định bội số 100 g (0–500 g) để đặt lên cân điện tử, thử lực kế hoặc thả chìm kiểm tra thể tích chiếm chỗ.",
+        "usageGuidelines": "Điều chỉnh số quả nặng trong hộp từ 0 đến 5 quả bằng thanh trượt hoặc mức chọn nhanh. Có thể đặt lên cân hoặc thả chìm kiểm tra thể tích trong bình chứa.",
+        "safetyNote": "Lau khô quả nặng kim loại sau khi thả nước để tránh oxy hóa bề mặt; không làm rơi gây biến dạng móc treo. Giá trị 100 g/quả là khối lượng danh định tham khảo, chưa qua kiểm định riêng."
+      },
+      "assetVersion": "1.0.0-html",
+      "manifestSchemaVersion": "2.0.0",
+      "moduleApiVersion": "2.4.0",
+      "geometry": {
+        "modelFormat": "PROCEDURAL_PBR",
+        "modelUri": "procedural://hop-5-qua-nang-100g-x5",
+        "modelFileVersion": "1.0.0",
+        "proceduralArchetype": "calibration-weight",
+        "upAxis": "Y",
+        "anchor": "base-center",
+        "boundingBoxM": {
+          "width": 0.184,
+          "height": 0.099,
+          "depth": 0.11
+        },
+        "dimensions": {
+          "widthOrDiameter": { "value": 184, "unit": "mm", "status": "illustrative" },
+          "height": { "value": 99, "unit": "mm", "status": "illustrative" },
+          "depth": { "value": 110, "unit": "mm", "status": "illustrative" }
+        },
+        "triangleCount": 7410,
+        "materialCount": 9,
+        "namedNodes": [
+          { "nodeName": "body", "role": "body", "description": "Thân hộp nhựa xanh dương bo cạnh kèm 5 hốc tròn giữ quả nặng" },
+          { "nodeName": "base_foot", "role": "indicator", "description": "4 chân đệm đáy tiếp xúc phẳng mặt bàn tại y = 0.000 m" },
+          { "nodeName": "lid_group", "role": "indicator", "description": "Nắp hộp nhựa xanh gắn bản lề mở ngửa về phía -Z" },
+          { "nodeName": "handle", "role": "handle", "description": "Móc treo kim loại nhỏ trên đỉnh quả nặng" },
+          { "nodeName": "scale_display", "role": "scale_display", "description": "Bảng thông số số quả và tổng khối lượng danh định ở mặt trong nắp mở" },
+          { "nodeName": "scale_display_rear", "role": "scale_display", "description": "Bảng thông số đồng bộ mặt sau 360°" }
+        ],
+        "scaleValidation": "not-verified"
+      },
+      "scientificProperties": {
+        "material": {
+          "value": "Vỏ hộp nhựa ABS xanh dương; 5 quả nặng thép hợp kim mạ Niken–Crôm sáng bóng",
+          "status": "reported"
+        },
+        "referenceMass": {
+          "value": 500.0,
+          "unit": "g",
+          "uncertainty": 0.025,
+          "uncertaintyUnit": "g",
+          "status": "reported",
+          "methodRef": "Khối lượng danh định bộ 5 quả nặng (100 g × 5 = 500 g, chưa kiểm định riêng). Dung sai tham chiếu theo OIML R111 cho mỗi quả 100 g: cấp F2 ±1.6 mg, cấp M1 ±5.0 mg, cấp M2 ±16 mg (tổng 5 quả cộng dồn tối đa ±8 mg / ±25 mg / ±80 mg); thực tế ngoài đời có thể lệch thêm do dung sai gia công, lớp mạ và độ sạch bề mặt."
+        },
+        "referenceVolume": {
+          "value": 64.1,
+          "unit": "cm³",
+          "status": "illustrative",
+          "methodRef": "Thể tích ước tính của 5 quả nặng kim loại (≈ 12.82 cm³/quả ở ρ ≈ 7.80 g/cm³), chưa đo kiểm định thực nghiệm riêng."
+        },
+        "density": {
+          "value": 7.8,
+          "unit": "g/cm³",
+          "status": "illustrative",
+          "methodRef": "Khối lượng riêng tham khảo của thép mạ Niken–Crôm."
+        }
+      },
+      "measurementMetadata": {
+        "isMeasuringInstrument": false,
+        "measuredQuantity": "mass",
+        "rangeMin": { "value": 0, "unit": "quả", "status": "reported" },
+        "rangeMax": { "value": 5, "unit": "quả", "status": "reported" },
+        "leastCount": { "value": 1, "unit": "quả", "status": "reported" },
+        "realWorldToleranceSummary": "OIML R111 (quả 100 g): F2 ±1.6 mg · M1 ±5.0 mg · M2 ±16 mg (tổng 5 quả: ±8 mg / ±25 mg / ±80 mg; giá trị danh định, chưa kiểm định riêng)",
+        "modelVerificationStatus": "nominal-only",
+        "toleranceCategory": "manufacturing-tolerance",
+        "zeroOffsetSupported": false,
+        "calibrationMethod": "Chưa kiểm định riêng (not-verified). Mỗi quả mang khối lượng danh định 100 g (tối đa 500 g). Khi kiểm định thực tế cần đối chiếu trên cân phân tích theo khuyến nghị OIML R111 (cấp M1: ±5.0 mg/100g; cấp M2: ±16 mg/100g).",
+        "referenceStandard": "SGK KHTN 8–9 · Thông tư 38/2021/TT-BGDĐT · Tham chiếu OIML R111 (chưa kiểm định)"
+      },
+      "capabilities": [
+        { "id": "selectable", "state": "implemented" },
+        { "id": "translatable", "state": "implemented" },
+        { "id": "rotatable", "state": "implemented" },
+        { "id": "showDimensions", "state": "implemented" },
+        { "id": "readScale", "state": "implemented" }
+      ],
+      "behaviorIds": ["bhv-core-spatial"],
+      "validation": {
+        "assetReviewStatus": "in-review",
+        "geometryStatus": "not-verified",
+        "metrologyStatus": "not-verified",
+        "behaviorStatus": "implemented",
+        "safetyStatus": "not-reviewed",
+        "reviewerNotes": "Module mô phỏng 3D hộp 5 quả nặng 100 g theo ảnh tham chiếu 100g*5. Giữ nguyên trạng thái not-verified / in-review; ghi chú sai số OIML R111 chỉ mang tính tham chiếu không ghi đè số liệu gốc."
+      },
+      "provenance": {
+        "createdBy": "OpenLab 3D Equipment Engineering",
+        "authorRole": "Kỹ sư Mô phỏng 3D & Chuyên gia Thiết bị KHTN",
+        "organization": "OpenLab KHTN 8–9",
+        "sourceType": "student-studio-submission",
+        "createdAt": "2026-12-08",
+        "updatedAt": "2026-12-08",
+        "license": "CC-BY-NC-SA-4.0",
+        "redistributionAllowed": true
+      }
+    },
+    "moduleControls": {
+      "stateKey": "multimeterValue",
+      "label": "Số quả nặng trong hộp (100 g/quả)",
+      "unit": "quả",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "defaultValue": 5,
+      "canBeWeighedOnBalance": true,
+      "canHoldLiquid": false,
+      "canSubmergeInVessel": true,
+      "canConnectCircuit": false,
+      "isStaticModel": false,
+      "soundPhenomenon": "wood-place",
+      "presets": [
+        { "label": "0 quả (0 g — Hộp rỗng)", "statePatch": { "multimeterValue": 0 } },
+        { "label": "1 quả (100 g danh định)", "statePatch": { "multimeterValue": 1 } },
+        { "label": "2 quả (200 g danh định)", "statePatch": { "multimeterValue": 2 } },
+        { "label": "3 quả (300 g danh định)", "statePatch": { "multimeterValue": 3 } },
+        { "label": "4 quả (400 g danh định)", "statePatch": { "multimeterValue": 4 } },
+        { "label": "5 quả (500 g — Đủ bộ)", "statePatch": { "multimeterValue": 5 } }
+      ]
+    },
+    "realPhotoMeta": {
+      "caption": "Hộp 5 quả nặng 100 g (100g × 5) bằng nhựa xanh dương mở nắp kèm 5 quả nặng trụ kim loại sáng có móc treo",
+      "manufacturerRef": "Thiết bị dùng chung KHTN 8–9 (Thông tư 38/2021/TT-BGDĐT · Tham chiếu OIML R111, chưa kiểm định riêng)",
+      "realWorldScaleNote": "Kích thước bao ước lượng: 184 × 99 × 110 mm · 5 quả × 100 g danh định (tối đa 500 g; dung sai tham chiếu OIML R111 M1 ±5.0 mg/quả)",
+      "annotations": [
+        { "xPercent": 50, "yPercent": 22, "label": "Nắp hộp nhựa xanh mở ngửa về sau (-Z), bảng thông số cập nhật 0–5 quả" },
+        { "xPercent": 50, "yPercent": 46, "label": "5 quả nặng trụ kim loại mạ bóng vát mép kèm móc treo nhỏ ở đỉnh" },
+        { "xPercent": 50, "yPercent": 80, "label": "Thân hộp nhựa xanh dương bo cạnh, mặt trước (+Z) in nhãn 100g*5, đáy đặt tại y = 0" }
+      ]
+    },
+    "dossier": {
+      "assetId": "OL3D-EQP-WGT-0500",
+      "technicalStandard": "Thông tư 38/2021/TT-BGDĐT · Tham chiếu dung sai OIML R111 (chưa kiểm định riêng)",
+      "exactDimensionsSpec": "Hộp khi mở nắp ước lượng: 184 × 99 × 110 mm · Mỗi trụ quả nặng ≈ Ø 24.8 × H 40 mm (tính cả móc ≈ 54 mm)",
+      "weightOrCapacitySpec": "5 quả × 100 g danh định (0–500 g) · Dung sai tham chiếu OIML R111 cho 1 quả 100 g: F2 ±1.6 mg · M1 ±5.0 mg · M2 ±16 mg",
+      "synthesizedFeatures": [
+        "Hộp nhựa kỹ thuật màu xanh dương sáng bo tròn cạnh, bên trong có 5 hốc tròn giữ cố định từng quả nặng.",
+        "Nắp hộp có bản lề phía sau (-Z) mở ngửa tạo góc quan sát trực diện vào 5 quả nặng.",
+        "5 quả nặng trụ kim loại sáng bóng có viền vát mép trên/dưới phản xạ ánh sáng và móc treo nhỏ ở mặt trên.",
+        "Hỗ trợ điều chỉnh số lượng 0–5 quả nặng trong hộp; cho phép đặt lên cân và thả chìm đo thể tích chiếm chỗ.",
+        "Giữ nguyên trạng thái chưa kiểm định riêng (not-verified / in-review) và nêu rõ dung sai thực tế tham chiếu OIML R111."
+      ],
+      "fiveWebSources": [
+        {
+          "siteName": "SGK Khoa học tự nhiên 8–9",
+          "domain": "nxbgd.vn",
+          "verifiedSpecSummary": "Tài liệu tham khảo bài thực hành đo khối lượng, lực kéo và khối lượng riêng bằng quả nặng 100 g."
+        },
+        {
+          "siteName": "Thông tư 38/2021/TT-BGDĐT",
+          "domain": "thuvienphapluat.vn",
+          "verifiedSpecSummary": "Danh mục thiết bị dạy học tối thiểu THCS: bộ quả nặng có móc treo dùng trong thực hành Vật lí / KHTN."
+        },
+        {
+          "siteName": "OIML R111-1 Reference",
+          "domain": "oiml.org",
+          "verifiedSpecSummary": "Tham chiếu sai số cho phép tối đa (MPE) cho quả cân 100 g: F2 ±1.6 mg, M1 ±5.0 mg, M2 ±16 mg."
+        },
+        {
+          "siteName": "Hướng dẫn bảo quản thiết bị đo lường",
+          "domain": "openlab.edu.vn",
+          "verifiedSpecSummary": "Khuyến cáo lau khô quả nặng sau khi nhúng nước để hạn chế sai lệch khối lượng do ẩm hoặc bụi."
+        },
+        {
+          "siteName": "Hồ sơ đánh giá nội bộ OpenLab 3D",
+          "domain": "openlab.edu.vn",
+          "verifiedSpecSummary": "Mô-đun đang ở trạng thái in-review / not-verified, chưa ghi đè bằng chứng từ kiểm định phòng lab."
+        }
+      ]
+    },
+    "audit360": {
+      "assetId": "OL3D-EQP-WGT-0500",
+      "omnidirectionalReadout360": "Mặt trước (+Z) hiển thị nhãn 100g*5 và 5 quả nặng kim loại có móc treo; mặt trong và mặt sau (-Z) nắp mở đồng bộ bảng số lượng quả (0–5 quả) và khối lượng danh định (0–500 g).",
+      "coreInteractiveFunctions": [
+        "Thay đổi số lượng quả nặng lấy ra/đặt vào từ 0 đến 5 quả (bước 1 quả = 100 g danh định).",
+        "Quan sát hốc đựng trống khi lấy bớt quả nặng và bảng thông số cập nhật tức thời."
+      ],
+      "environmentalAndCrossToolInteractions": [
+        "Có thể đặt lên cân điện tử (canBeWeighedOnBalance: true) và thả chìm kiểm tra thể tích (canSubmergeInVessel: true); không chứa chất lỏng (canHoldLiquid: false)."
+      ]
+    }
+  }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0b1220;
+      color: #e2e8f0;
+    }
+    #ol3d-standalone-inspector {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 16px;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      background: #0f172a;
+    }
+    .ol3d-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ol3d-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #fbbf24;
+      border: 1px solid #475569;
+    }
+    #ol3d-preview-canvas-wrap {
+      width: 100%;
+      height: 440px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
+      border: 1px solid #1e293b;
+    }
+    .ol3d-controls {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #111c33;
+      border: 1px solid #1e293b;
+    }
+    .ol3d-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ol3d-presets button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .ol3d-presets button:hover {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+    .ol3d-note {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <template id="ol3d-module-icon">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ol3dIconBox" x1="10" y1="36" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6" />
+          <stop offset="100%" stop-color="#1D4ED8" />
+        </linearGradient>
+        <linearGradient id="ol3dIconMetal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#94A3B8" />
+          <stop offset="45%" stop-color="#F8FAFC" />
+          <stop offset="100%" stop-color="#CBD5E1" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="40" cy="72" rx="30" ry="4" fill="#0F172A" opacity="0.25" />
+      <rect x="11" y="14" width="58" height="24" rx="4" fill="#1E40AF" stroke="#60A5FA" stroke-width="1.5" />
+      <rect x="15" y="18" width="50" height="14" rx="2" fill="#0F172A" />
+      <text x="40" y="27.5" text-anchor="middle" fill="#E2E8F0" font-family="monospace" font-size="7.5" font-weight="bold">5x100g=500g</text>
+      <g stroke="#64748B" stroke-width="0.9">
+        <rect x="15" y="29" width="7" height="20" rx="1.5" fill="url(#ol3dIconMetal)" />
+        <path d="M18.5 29 v-3 a2 2 0 1 1 2.2 1.8" fill="none" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round" />
+        <rect x="25.5" y="29" width="7" height="20" rx="1.5" fill="url(#ol3dIconMetal)" />
+        <path d="M29 29 v-3 a2 2 0 1 1 2.2 1.8" fill="none" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round" />
+        <rect x="36.5" y="29" width="7" height="20" rx="1.5" fill="url(#ol3dIconMetal)" />
+        <path d="M40 29 v-3 a2 2 0 1 1 2.2 1.8" fill="none" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round" />
+        <rect x="47.5" y="29" width="7" height="20" rx="1.5" fill="url(#ol3dIconMetal)" />
+        <path d="M51 29 v-3 a2 2 0 1 1 2.2 1.8" fill="none" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round" />
+        <rect x="58" y="29" width="7" height="20" rx="1.5" fill="url(#ol3dIconMetal)" />
+        <path d="M61.5 29 v-3 a2 2 0 1 1 2.2 1.8" fill="none" stroke="#CBD5E1" stroke-width="1.4" stroke-linecap="round" />
+      </g>
+      <rect x="9" y="42" width="62" height="26" rx="5" fill="url(#ol3dIconBox)" stroke="#93C5FD" stroke-width="1.4" />
+      <rect x="22" y="48" width="36" height="13" rx="2.5" fill="#1E40AF" stroke="#93C5FD" stroke-width="1" />
+      <text x="40" y="57.5" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="9" font-weight="bold">100g*5</text>
+    </svg>
+  </template>
+
+  <template id="ol3d-module-real-photo">
+    <svg viewBox="0 0 680 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="rpBg" x1="0" y1="0" x2="680" y2="420" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0F172A" />
+          <stop offset="100%" stop-color="#1E293B" />
+        </linearGradient>
+        <linearGradient id="rpBlueLid" x1="120" y1="60" x2="560" y2="200" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#2563EB" />
+          <stop offset="100%" stop-color="#1E40AF" />
+        </linearGradient>
+        <linearGradient id="rpBlueBox" x1="110" y1="220" x2="570" y2="355" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#3B82F6" />
+          <stop offset="60%" stop-color="#1D4ED8" />
+          <stop offset="100%" stop-color="#1E3A8A" />
+        </linearGradient>
+        <linearGradient id="rpSteel" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#64748B" />
+          <stop offset="28%" stop-color="#E2E8F0" />
+          <stop offset="48%" stop-color="#FFFFFF" />
+          <stop offset="72%" stop-color="#CBD5E1" />
+          <stop offset="100%" stop-color="#475569" />
+        </linearGradient>
+      </defs>
+
+      <rect width="680" height="420" rx="16" fill="url(#rpBg)" />
+      <ellipse cx="340" cy="364" rx="250" ry="22" fill="#020617" opacity="0.55" />
+
+      <text x="34" y="38" fill="#93C5FD" font-family="monospace" font-size="14" font-weight="bold">OPENLAB 3D · ĐỐI CHIẾU CẤU TẠO THỰC TẾ (100g × 5)</text>
+      <text x="34" y="58" fill="#94A3B8" font-family="sans-serif" font-size="12">Trạng thái: Chưa kiểm định riêng (not-verified / in-review) · Tham chiếu OIML R111</text>
+
+      <path d="M135 84 Q138 72 152 72 H528 Q542 72 545 84 L558 192 H122 Z" fill="url(#rpBlueLid)" stroke="#60A5FA" stroke-width="2.5" />
+      <rect x="164" y="92" width="352" height="74" rx="8" fill="#091124" stroke="#38BDF8" stroke-width="2" />
+      <text x="340" y="122" text-anchor="middle" fill="#93C5FD" font-family="monospace" font-size="15" font-weight="bold">BO QUA NANG 100g × 5</text>
+      <text x="340" y="150" text-anchor="middle" fill="#F8FAFC" font-family="monospace" font-size="20" font-weight="bold">5 / 5 quả · Tổng danh định: 500 g</text>
+
+      <path d="M122 192 H558 L576 232 H104 Z" fill="#154AA8" stroke="#60A5FA" stroke-width="2" />
+
+      <g>
+        <ellipse cx="180" cy="212" rx="30" ry="8" fill="#0B2559" stroke="#3B82F6" stroke-width="1.5" />
+        <rect x="155" y="146" width="50" height="68" rx="6" fill="url(#rpSteel)" stroke="#94A3B8" stroke-width="1.5" />
+        <ellipse cx="180" cy="148" rx="24" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+        <rect x="174" y="138" width="12" height="8" rx="2" fill="#E2E8F0" stroke="#64748B" />
+        <path d="M180 138 v-9 a9 9 0 1 1 9 7" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        <text x="180" y="185" text-anchor="middle" fill="#0F172A" font-family="monospace" font-size="13" font-weight="bold">100g</text>
+
+        <ellipse cx="260" cy="212" rx="30" ry="8" fill="#0B2559" stroke="#3B82F6" stroke-width="1.5" />
+        <rect x="235" y="146" width="50" height="68" rx="6" fill="url(#rpSteel)" stroke="#94A3B8" stroke-width="1.5" />
+        <ellipse cx="260" cy="148" rx="24" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+        <rect x="254" y="138" width="12" height="8" rx="2" fill="#E2E8F0" stroke="#64748B" />
+        <path d="M260 138 v-9 a9 9 0 1 1 9 7" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        <text x="260" y="185" text-anchor="middle" fill="#0F172A" font-family="monospace" font-size="13" font-weight="bold">100g</text>
+
+        <ellipse cx="340" cy="212" rx="30" ry="8" fill="#0B2559" stroke="#3B82F6" stroke-width="1.5" />
+        <rect x="315" y="146" width="50" height="68" rx="6" fill="url(#rpSteel)" stroke="#94A3B8" stroke-width="1.5" />
+        <ellipse cx="340" cy="148" rx="24" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+        <rect x="334" y="138" width="12" height="8" rx="2" fill="#E2E8F0" stroke="#64748B" />
+        <path d="M340 138 v-9 a9 9 0 1 1 9 7" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        <text x="340" y="185" text-anchor="middle" fill="#0F172A" font-family="monospace" font-size="13" font-weight="bold">100g</text>
+
+        <ellipse cx="420" cy="212" rx="30" ry="8" fill="#0B2559" stroke="#3B82F6" stroke-width="1.5" />
+        <rect x="395" y="146" width="50" height="68" rx="6" fill="url(#rpSteel)" stroke="#94A3B8" stroke-width="1.5" />
+        <ellipse cx="420" cy="148" rx="24" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+        <rect x="414" y="138" width="12" height="8" rx="2" fill="#E2E8F0" stroke="#64748B" />
+        <path d="M420 138 v-9 a9 9 0 1 1 9 7" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        <text x="420" y="185" text-anchor="middle" fill="#0F172A" font-family="monospace" font-size="13" font-weight="bold">100g</text>
+
+        <ellipse cx="500" cy="212" rx="30" ry="8" fill="#0B2559" stroke="#3B82F6" stroke-width="1.5" />
+        <rect x="475" y="146" width="50" height="68" rx="6" fill="url(#rpSteel)" stroke="#94A3B8" stroke-width="1.5" />
+        <ellipse cx="500" cy="148" rx="24" ry="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+        <rect x="494" y="138" width="12" height="8" rx="2" fill="#E2E8F0" stroke="#64748B" />
+        <path d="M500 138 v-9 a9 9 0 1 1 9 7" stroke="#F8FAFC" stroke-width="3.6" stroke-linecap="round" fill="none" />
+        <text x="500" y="185" text-anchor="middle" fill="#0F172A" font-family="monospace" font-size="13" font-weight="bold">100g</text>
+      </g>
+
+      <rect x="104" y="232" width="472" height="114" rx="14" fill="url(#rpBlueBox)" stroke="#93C5FD" stroke-width="2.5" />
+      <rect x="292" y="226" width="96" height="14" rx="4" fill="#1E40AF" stroke="#93C5FD" stroke-width="1.5" />
+      <rect x="218" y="256" width="244" height="62" rx="8" fill="#1554BE" stroke="#93C5FD" stroke-width="2" />
+      <text x="340" y="298" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="38" font-weight="bold">100g*5</text>
+
+      <rect x="128" y="346" width="28" height="8" rx="3" fill="#0F172A" />
+      <rect x="524" y="346" width="28" height="8" rx="3" fill="#0F172A" />
+
+      <text x="340" y="392" text-anchor="middle" fill="#CBD5E1" font-family="sans-serif" font-size="12">
+        OIML R111 (100 g/quả): F2 ±1.6 mg · M1 ±5.0 mg · M2 ±16 mg | Kích thước hộp: 184 × 99 × 110 mm
+      </text>
+    </svg>
+  </template>
+
+  <script id="ol3d-module-3d-script">
+    window.OL3D_EQUIPMENT_MODULE = {
+      buildEquipmentMesh: function(THREE, asset) {
+        var group = new THREE.Group();
+        group.name = (asset && asset.slug ? asset.slug : 'hop-5-qua-nang-100g-x5') + '_root';
+
+        var boxW = 0.184;
+        var boxD = 0.066;
+        var boxH = 0.036;
+        var boxCenterZ = 0.020;
+        var slotX = [-0.064, -0.032, 0, 0.032, 0.064];
+
+        var bluePlasticMat = new THREE.MeshPhysicalMaterial({
+          color: 0x1d6ce0,
+          roughness: 0.24,
+          metalness: 0.05,
+          clearcoat: 0.52,
+          clearcoatRoughness: 0.16,
+          reflectivity: 0.72
+        });
+
+        var blueTrayMat = new THREE.MeshPhysicalMaterial({
+          color: 0x144aa8,
+          roughness: 0.36,
+          metalness: 0.04,
+          clearcoat: 0.25,
+          clearcoatRoughness: 0.25
+        });
+
+        var pocketInnerMat = new THREE.MeshStandardMaterial({
+          color: 0x0b2559,
+          roughness: 0.58,
+          metalness: 0.08
+        });
+
+        var footMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          roughness: 0.85,
+          metalness: 0.05
+        });
+
+        var metalWeightMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe2e8f0,
+          roughness: 0.12,
+          metalness: 0.94,
+          clearcoat: 0.72,
+          clearcoatRoughness: 0.08,
+          reflectivity: 0.96,
+          envMapIntensity: 1.6
+        });
+
+        var metalHighlightMat = new THREE.MeshPhysicalMaterial({
+          color: 0xf8fafc,
+          roughness: 0.07,
+          metalness: 0.98,
+          clearcoat: 0.88,
+          clearcoatRoughness: 0.05,
+          reflectivity: 0.98,
+          envMapIntensity: 1.85
+        });
+
+        function createRoundedRectShape(w, h, r) {
+          var shape = new THREE.Shape();
+          var hw = w / 2;
+          var hh = h / 2;
+          var rad = Math.min(r, hw, hh);
+          shape.moveTo(-hw + rad, -hh);
+          shape.lineTo(hw - rad, -hh);
+          shape.quadraticCurveTo(hw, -hh, hw, -hh + rad);
+          shape.lineTo(hw, hh - rad);
+          shape.quadraticCurveTo(hw, hh, hw - rad, hh);
+          shape.lineTo(-hw + rad, hh);
+          shape.quadraticCurveTo(-hw, hh, -hw, hh - rad);
+          shape.lineTo(-hw, -hh + rad);
+          shape.quadraticCurveTo(-hw, -hh, -hw + rad, -hh);
+          return shape;
+        }
+
+        // 1. 4 chân đệm đáy đặt phẳng tại y = 0.000 .. 0.002 m
+        var footGeo = new THREE.CylinderGeometry(0.0055, 0.0062, 0.002, 10);
+        var footOffsets = [
+          [-boxW * 0.42, boxCenterZ - boxD * 0.36],
+          [boxW * 0.42, boxCenterZ - boxD * 0.36],
+          [-boxW * 0.42, boxCenterZ + boxD * 0.36],
+          [boxW * 0.42, boxCenterZ + boxD * 0.36]
+        ];
+        for (var fi = 0; fi < footOffsets.length; fi++) {
+          var footMesh = new THREE.Mesh(footGeo, footMat);
+          footMesh.name = fi === 0 ? 'base_foot' : 'base_foot_' + (fi + 1);
+          footMesh.position.set(footOffsets[fi][0], 0.001, footOffsets[fi][1]);
+          footMesh.castShadow = true;
+          footMesh.receiveShadow = true;
+          group.add(footMesh);
+        }
+
+        // 2. Thân hộp nhựa xanh dương bo cạnh có 5 hốc tròn
+        var bodyGroup = new THREE.Group();
+        bodyGroup.name = 'body';
+        group.add(bodyGroup);
+
+        var baseShape = createRoundedRectShape(boxW - 0.004, boxD - 0.004, 0.008);
+        var baseGeo = new THREE.ExtrudeGeometry(baseShape, {
+          depth: 0.010,
+          bevelEnabled: true,
+          bevelThickness: 0.0018,
+          bevelSize: 0.0018,
+          bevelSegments: 2,
+          curveSegments: 4
+        });
+        baseGeo.rotateX(-Math.PI / 2);
+        var baseMesh = new THREE.Mesh(baseGeo, bluePlasticMat);
+        baseMesh.position.set(0, 0.0038, boxCenterZ);
+        baseMesh.castShadow = true;
+        baseMesh.receiveShadow = true;
+        bodyGroup.add(baseMesh);
+
+        var upperShape = createRoundedRectShape(boxW - 0.004, boxD - 0.004, 0.008);
+        for (var hi = 0; hi < 5; hi++) {
+          var hole = new THREE.Path();
+          hole.absarc(slotX[hi], 0, 0.0138, 0, Math.PI * 2, true);
+          upperShape.holes.push(hole);
+        }
+        var upperGeo = new THREE.ExtrudeGeometry(upperShape, {
+          depth: 0.020,
+          bevelEnabled: true,
+          bevelThickness: 0.0015,
+          bevelSize: 0.0015,
+          bevelSegments: 1,
+          curveSegments: 4
+        });
+        upperGeo.rotateX(-Math.PI / 2);
+        var upperMesh = new THREE.Mesh(upperGeo, bluePlasticMat);
+        upperMesh.position.set(0, 0.0145, boxCenterZ);
+        upperMesh.castShadow = true;
+        upperMesh.receiveShadow = true;
+        bodyGroup.add(upperMesh);
+
+        // Gờ khóa nắp mặt trước (+Z)
+        var latchTab = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.006, 0.0035), blueTrayMat);
+        latchTab.position.set(0, boxH - 0.004, boxCenterZ + boxD / 2 + 0.0012);
+        latchTab.castShadow = true;
+        bodyGroup.add(latchTab);
+
+        // Nhãn mặt trước (+Z): 100g*5
+        var frontLabelCanvas = document.createElement('canvas');
+        frontLabelCanvas.width = 512;
+        frontLabelCanvas.height = 128;
+        var fCtx = frontLabelCanvas.getContext('2d');
+        if (fCtx) {
+          fCtx.fillStyle = '#1554be';
+          fCtx.fillRect(0, 0, 512, 128);
+          fCtx.strokeStyle = '#93c5fd';
+          fCtx.lineWidth = 5;
+          fCtx.strokeRect(6, 6, 500, 116);
+          fCtx.fillStyle = '#ffffff';
+          fCtx.font = 'bold 64px sans-serif';
+          fCtx.textAlign = 'center';
+          fCtx.textBaseline = 'middle';
+          fCtx.fillText('100g*5', 256, 66);
+        }
+        var frontLabelTex = new THREE.CanvasTexture(frontLabelCanvas);
+        if (THREE.SRGBColorSpace) frontLabelTex.colorSpace = THREE.SRGBColorSpace;
+        frontLabelTex.needsUpdate = true;
+        var frontLabelMat = new THREE.MeshStandardMaterial({
+          map: frontLabelTex,
+          roughness: 0.35,
+          metalness: 0.05,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4
+        });
+        var frontLabelMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.072, 0.018), frontLabelMat);
+        frontLabelMesh.name = 'front_brand_label';
+        frontLabelMesh.position.set(0, 0.0185, boxCenterZ + (boxD - 0.004) / 2 + 0.0024);
+        bodyGroup.add(frontLabelMesh);
+
+        // 3. Nắp hộp nhựa xanh mở ngửa về phía sau (-Z)
+        var hingeZ = boxCenterZ - boxD / 2;
+        var lidPivot = new THREE.Group();
+        lidPivot.name = 'lid_group';
+        lidPivot.position.set(0, boxH, hingeZ);
+        lidPivot.rotation.x = -1.86;
+        group.add(lidPivot);
+
+        var lidFrameShape = createRoundedRectShape(boxW - 0.004, boxD - 0.004, 0.008);
+        var lidInnerHole = createRoundedRectShape(boxW - 0.016, boxD - 0.016, 0.005);
+        lidFrameShape.holes.push(lidInnerHole);
+        var lidWallGeo = new THREE.ExtrudeGeometry(lidFrameShape, {
+          depth: 0.016,
+          bevelEnabled: true,
+          bevelThickness: 0.0015,
+          bevelSize: 0.0015,
+          bevelSegments: 1,
+          curveSegments: 4
+        });
+        lidWallGeo.rotateX(-Math.PI / 2);
+        var lidWallMesh = new THREE.Mesh(lidWallGeo, bluePlasticMat);
+        lidWallMesh.position.set(0, 0.0015, boxD / 2);
+        lidWallMesh.castShadow = true;
+        lidWallMesh.receiveShadow = true;
+        lidPivot.add(lidWallMesh);
+
+        var lidCapShape = createRoundedRectShape(boxW - 0.004, boxD - 0.004, 0.008);
+        var lidCapGeo = new THREE.ExtrudeGeometry(lidCapShape, {
+          depth: 0.004,
+          bevelEnabled: true,
+          bevelThickness: 0.0014,
+          bevelSize: 0.0014,
+          bevelSegments: 1,
+          curveSegments: 4
+        });
+        lidCapGeo.rotateX(-Math.PI / 2);
+        var lidCapMesh = new THREE.Mesh(lidCapGeo, bluePlasticMat);
+        lidCapMesh.position.set(0, 0.0182, boxD / 2);
+        lidCapMesh.castShadow = true;
+        lidCapMesh.receiveShadow = true;
+        lidPivot.add(lidCapMesh);
+
+        var hingeGeo = new THREE.CylinderGeometry(0.003, 0.003, 0.022, 8);
+        hingeGeo.rotateZ(Math.PI / 2);
+        var hingeL = new THREE.Mesh(hingeGeo, blueTrayMat);
+        hingeL.position.set(-0.052, boxH, hingeZ);
+        group.add(hingeL);
+        var hingeR = new THREE.Mesh(hingeGeo, blueTrayMat);
+        hingeR.position.set(0.052, boxH, hingeZ);
+        group.add(hingeR);
+
+        // Bảng thông số động 360° (scale_display & scale_display_rear)
+        var displayCanvas = document.createElement('canvas');
+        displayCanvas.width = 512;
+        displayCanvas.height = 160;
+
+        function drawDisplay(canvas, countVal) {
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          var totalG = countVal * 100;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, 512, 160);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(6, 6, 500, 148);
+          ctx.fillStyle = '#93c5fd';
+          ctx.font = 'bold 24px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('BO QUA NANG 100g x 5', 256, 36);
+          ctx.fillStyle = countVal > 0 ? '#f8fafc' : '#fca5a5';
+          ctx.font = 'bold 42px monospace';
+          ctx.fillText(countVal + ' / 5 qua  |  ' + totalG + ' g', 256, 86);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '18px sans-serif';
+          ctx.fillText('Danh dinh 100 g/qua · Chua kiem dinh rieng', 256, 130);
+        }
+
+        drawDisplay(displayCanvas, 5);
+        var displayTex = new THREE.CanvasTexture(displayCanvas);
+        if (THREE.SRGBColorSpace) displayTex.colorSpace = THREE.SRGBColorSpace;
+        displayTex.needsUpdate = true;
+
+        var displayMat = new THREE.MeshBasicMaterial({
+          map: displayTex,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4
+        });
+
+        var innerDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.132, 0.038), displayMat);
+        innerDisplay.name = 'scale_display';
+        innerDisplay.position.set(0, 0.0158, boxD / 2);
+        innerDisplay.rotation.x = Math.PI / 2;
+        lidPivot.add(innerDisplay);
+
+        var rearDisplay = new THREE.Mesh(new THREE.PlaneGeometry(0.132, 0.038), displayMat);
+        rearDisplay.name = 'scale_display_rear';
+        rearDisplay.position.set(0, 0.0242, boxD / 2);
+        rearDisplay.rotation.x = -Math.PI / 2;
+        lidPivot.add(rearDisplay);
+
+        // Nhãn khắc '100g' dùng chung cho cả 5 quả nặng
+        var weightBadgeCanvas = document.createElement('canvas');
+        weightBadgeCanvas.width = 128;
+        weightBadgeCanvas.height = 64;
+        var wCtx = weightBadgeCanvas.getContext('2d');
+        if (wCtx) {
+          wCtx.clearRect(0, 0, 128, 64);
+          wCtx.fillStyle = '#0f172a';
+          wCtx.font = 'bold 34px monospace';
+          wCtx.textAlign = 'center';
+          wCtx.textBaseline = 'middle';
+          wCtx.fillText('100g', 64, 34);
+        }
+        var weightBadgeTex = new THREE.CanvasTexture(weightBadgeCanvas);
+        if (THREE.SRGBColorSpace) weightBadgeTex.colorSpace = THREE.SRGBColorSpace;
+        weightBadgeTex.needsUpdate = true;
+        var weightBadgeMat = new THREE.MeshBasicMaterial({
+          map: weightBadgeTex,
+          transparent: true,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3
+        });
+
+        // 4. 5 hốc chứa + 5 quả nặng kim loại sáng bóng có móc treo
+        var slotFloorGeo = new THREE.CylinderGeometry(0.0136, 0.0136, 0.0015, 16);
+        var slotRimGeo = new THREE.TorusGeometry(0.0144, 0.0009, 6, 20);
+        slotRimGeo.rotateX(Math.PI / 2);
+
+        var wCylGeo = new THREE.CylinderGeometry(0.0124, 0.0124, 0.040, 20);
+        var wRimGeo = new THREE.TorusGeometry(0.0119, 0.0008, 6, 20);
+        wRimGeo.rotateX(Math.PI / 2);
+        var wCollarGeo = new THREE.CylinderGeometry(0.0034, 0.0046, 0.004, 12);
+        var wStemGeo = new THREE.CylinderGeometry(0.0011, 0.0011, 0.004, 8);
+        var wHookGeo = new THREE.TorusGeometry(0.0044, 0.0011, 6, 14, Math.PI * 1.48);
+        var wTipGeo = new THREE.SphereGeometry(0.00125, 6, 6);
+        var wBadgeArcGeo = new THREE.CylinderGeometry(0.01255, 0.01255, 0.012, 10, 1, true, -0.58, 1.16);
+
+        var weightGroups = [];
+        for (var wi = 0; wi < 5; wi++) {
+          var sx = slotX[wi];
+
+          var floorDisc = new THREE.Mesh(slotFloorGeo, pocketInnerMat);
+          floorDisc.position.set(sx, 0.0142, boxCenterZ);
+          floorDisc.receiveShadow = true;
+          bodyGroup.add(floorDisc);
+
+          var slotRim = new THREE.Mesh(slotRimGeo, blueTrayMat);
+          slotRim.position.set(sx, 0.0362, boxCenterZ);
+          bodyGroup.add(slotRim);
+
+          var wGroup = new THREE.Group();
+          wGroup.name = 'weight_' + (wi + 1);
+          wGroup.position.set(sx, 0.0148, boxCenterZ);
+
+          var cyl = new THREE.Mesh(wCylGeo, metalWeightMat);
+          cyl.position.y = 0.020;
+          cyl.castShadow = true;
+          cyl.receiveShadow = true;
+          wGroup.add(cyl);
+
+          var topRim = new THREE.Mesh(wRimGeo, metalHighlightMat);
+          topRim.position.y = 0.0394;
+          wGroup.add(topRim);
+
+          var botRim = new THREE.Mesh(wRimGeo, metalHighlightMat);
+          botRim.position.y = 0.0008;
+          wGroup.add(botRim);
+
+          var wBadge = new THREE.Mesh(wBadgeArcGeo, weightBadgeMat);
+          wBadge.position.y = 0.029;
+          wGroup.add(wBadge);
+
+          var wCollar = new THREE.Mesh(wCollarGeo, metalHighlightMat);
+          wCollar.position.y = 0.042;
+          wCollar.castShadow = true;
+          wGroup.add(wCollar);
+
+          var wStem = new THREE.Mesh(wStemGeo, metalHighlightMat);
+          wStem.position.y = 0.0455;
+          wGroup.add(wStem);
+
+          var hookMesh = new THREE.Mesh(wHookGeo, metalHighlightMat);
+          if (wi === 2) hookMesh.name = 'handle';
+          hookMesh.position.set(0, 0.0512, 0);
+          hookMesh.rotation.z = -Math.PI * 0.25;
+          hookMesh.castShadow = true;
+          wGroup.add(hookMesh);
+
+          var tip = new THREE.Mesh(wTipGeo, metalHighlightMat);
+          tip.position.set(0.0031, 0.0482, 0);
+          wGroup.add(tip);
+
+          group.add(wGroup);
+          weightGroups.push(wGroup);
+        }
+
+        group.userData = {
+          weightGroups: weightGroups,
+          displayCanvas: displayCanvas,
+          displayTex: displayTex,
+          drawDisplay: drawDisplay,
+          lastCount: 5
+        };
+
+        return group;
+      },
+
+      updateEquipmentState: function(rootObject, state, dt) {
+        if (!rootObject || !rootObject.userData) return;
+        var st = state || {};
+        var rawCount = typeof st.multimeterValue === 'number' && Number.isFinite(st.multimeterValue)
+          ? st.multimeterValue
+          : 5;
+        var activeCount = Math.max(0, Math.min(5, Math.round(rawCount)));
+        if (rootObject.userData.lastCount === activeCount) return;
+        rootObject.userData.lastCount = activeCount;
+
+        var wGroups = rootObject.userData.weightGroups;
+        if (wGroups && wGroups.length) {
+          for (var i = 0; i < wGroups.length; i++) {
+            wGroups[i].visible = i < activeCount;
+          }
+        }
+
+        if (rootObject.userData.drawDisplay && rootObject.userData.displayCanvas && rootObject.userData.displayTex) {
+          rootObject.userData.drawDisplay(rootObject.userData.displayCanvas, activeCount);
+          rootObject.userData.displayTex.needsUpdate = true;
+        }
+      },
+
+      playEquipmentSound: function(eventType, value) {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = window.__ol3dAudioCtx || (window.__ol3dAudioCtx = new AudioCtx());
+          if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+          var now = ctx.currentTime;
+
+          var osc1 = ctx.createOscillator();
+          var osc2 = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          var baseFreq = 1380 + (typeof value === 'number' ? value * 90 : 0);
+          osc1.frequency.setValueAtTime(baseFreq, now);
+          osc2.frequency.setValueAtTime(baseFreq * 1.92, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.14);
+          osc2.stop(now + 0.14);
+        } catch (e) {}
+      },
+
+      buildEquipmentGroup: function(THREE, asset) {
+        return this.buildEquipmentMesh(THREE, asset);
+      },
+
+      applyEquipmentState: function(THREE, rootObject, instance, asset) {
+        var st = instance && instance.instanceState ? instance.instanceState : {};
+        this.updateEquipmentState(rootObject, st, 0.016);
+      }
+    };
+  </script>
+
+  <div id="ol3d-standalone-inspector">
+    <div class="ol3d-header">
+      <div>
+        <strong style="font-size: 16px;">Hộp 5 quả nặng 100 g (100g × 5)</strong>
+        <div style="font-size: 12px; color: #94a3b8;">OL3D-EQP-WGT-0500 · Tỷ lệ SI 1:1 (184 × 99 × 110 mm)</div>
+      </div>
+      <span class="ol3d-badge">Trạng thái: not-verified / in-review</span>
+    </div>
+
+    <div id="ol3d-preview-canvas-wrap"></div>
+
+    <div class="ol3d-controls">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <label for="ol3d-count-slider"><strong>Số quả nặng trong hộp:</strong> <span id="ol3d-count-readout">5 quả (500 g danh định)</span></label>
+        <input id="ol3d-count-slider" type="range" min="0" max="5" step="1" value="5" style="width:220px;" />
+      </div>
+      <div class="ol3d-presets" id="ol3d-preset-row">
+        <button type="button" data-val="0">0 quả (0 g)</button>
+        <button type="button" data-val="1">1 quả (100 g)</button>
+        <button type="button" data-val="2">2 quả (200 g)</button>
+        <button type="button" data-val="3">3 quả (300 g)</button>
+        <button type="button" data-val="4">4 quả (400 g)</button>
+        <button type="button" data-val="5">5 quả (500 g)</button>
+      </div>
+      <div class="ol3d-note">
+        Khối lượng danh định mỗi quả: 100 g (tối đa 500 g). Dung sai tham chiếu OIML R111 cho 1 quả 100 g: cấp F2 ±1.6 mg, cấp M1 ±5.0 mg, cấp M2 ±16 mg (chưa kiểm định riêng; thực tế ngoài đời phụ thuộc độ mòn và vệ sinh bề mặt).
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    (async function initStandalonePreview() {
+      const container = document.getElementById('ol3d-preview-canvas-wrap');
+      if (!container || !window.OL3D_EQUIPMENT_MODULE) return;
+
+      try {
+        const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+        const { OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+        const { RoomEnvironment } = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js');
+
+        const manifestEl = document.getElementById('ol3d-module-manifest');
+        const manifest = manifestEl ? JSON.parse(manifestEl.textContent) : {};
+
+        const scene = new THREE.Scene();
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        container.appendChild(renderer.domElement);
+
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+        const camera = new THREE.PerspectiveCamera(38, container.clientWidth / container.clientHeight, 0.01, 10);
+        camera.position.set(0.19, 0.16, 0.25);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.set(0, 0.042, 0.008);
+        controls.enableDamping = true;
+        controls.update();
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.5);
+        dirLight.position.set(0.4, 0.7, 0.5);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+        scene.add(new THREE.AmbientLight(0xdbeafe, 0.45));
+
+        const bench = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.9, 0.9),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75, metalness: 0.05 })
+        );
+        bench.rotation.x = -Math.PI / 2;
+        bench.receiveShadow = true;
+        scene.add(bench);
+
+        const meshRoot = window.OL3D_EQUIPMENT_MODULE.buildEquipmentMesh(THREE, manifest.asset);
+        scene.add(meshRoot);
+
+        const slider = document.getElementById('ol3d-count-slider');
+        const readout = document.getElementById('ol3d-count-readout');
+        const presetRow = document.getElementById('ol3d-preset-row');
+
+        function setCount(val) {
+          const n = Math.max(0, Math.min(5, Math.round(Number(val))));
+          if (slider) slider.value = String(n);
+          if (readout) readout.textContent = n + ' quả (' + (n * 100) + ' g danh định)';
+          window.OL3D_EQUIPMENT_MODULE.updateEquipmentState(meshRoot, { multimeterValue: n }, 0.016);
+          window.OL3D_EQUIPMENT_MODULE.playEquipmentSound('wood-place', n);
+        }
+
+        if (slider) {
+          slider.addEventListener('input', (e) => setCount(e.target.value));
+        }
+        if (presetRow) {
+          presetRow.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-val]');
+            if (btn) setCount(btn.getAttribute('data-val'));
+          });
+        }
+
+        window.addEventListener('resize', () => {
+          if (!container) return;
+          camera.aspect = container.clientWidth / container.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+
+        function animate() {
+          requestAnimationFrame(animate);
+          controls.update();
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        container.innerHTML = '<div style="padding:20px;color:#94a3b8;font-size:13px;">Chế độ xem trước cần Three.js hoặc mở bằng cách nạp trực tiếp file .html vào OpenLab 3D.</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

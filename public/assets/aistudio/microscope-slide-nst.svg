@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <!--
+    Hình minh họa tiêu bản nhiễm sắc thể (NST) ở kì giữa phân bào — VẼ MINH HỌA,
+    không phải ảnh chụp thật qua kính hiển vi. Dùng làm ảnh mẫu vật trong khung
+    ngắm thị kính cho tới khi có ảnh vi thể thật. NST hình chữ X (2 nhiễm sắc tử
+    dính nhau ở tâm động), nhuộm tím.
+  -->
+  <defs>
+    <radialGradient id="field" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#efeaf7"/>
+      <stop offset="70%" stop-color="#e3dcf2"/>
+      <stop offset="100%" stop-color="#cfc4e8"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+    <!-- Một NST hình chữ X: 2 thanh chéo nhau -->
+    <g id="chrX">
+      <g stroke-linecap="round" filter="url(#soft)">
+        <line x1="-26" y1="-30" x2="26" y2="30" stroke="#6d28d9" stroke-width="13"/>
+        <line x1="26" y1="-30" x2="-26" y2="30" stroke="#7c3aed" stroke-width="13"/>
+        <line x1="-26" y1="-30" x2="26" y2="30" stroke="#a855f7" stroke-width="5"/>
+        <line x1="26" y1="-30" x2="-26" y2="30" stroke="#a855f7" stroke-width="5"/>
+      </g>
+      <circle cx="0" cy="0" r="7" fill="#4c1d95"/>
+    </g>
+    <!-- Một NST hình que -->
+    <g id="chrRod">
+      <g stroke-linecap="round" filter="url(#soft)">
+        <line x1="0" y1="-34" x2="0" y2="34" stroke="#6d28d9" stroke-width="12"/>
+        <line x1="0" y1="-34" x2="0" y2="34" stroke="#a855f7" stroke-width="4"/>
+      </g>
+      <circle cx="0" cy="0" r="6" fill="#4c1d95"/>
+    </g>
+    <!-- Một NST hình chữ V -->
+    <g id="chrV">
+      <g stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#soft)">
+        <path d="M-26 -28 L0 26 L26 -28" stroke="#7c3aed" stroke-width="12"/>
+        <path d="M-26 -28 L0 26 L26 -28" stroke="#a855f7" stroke-width="4"/>
+      </g>
+      <circle cx="0" cy="26" r="6" fill="#4c1d95"/>
+    </g>
+  </defs>
+
+  <rect width="800" height="800" fill="url(#field)"/>
+
+  <!-- Nền tế bào: vài vệt mờ nhạt -->
+  <g opacity="0.35" filter="url(#soft)">
+    <ellipse cx="200" cy="180" rx="120" ry="70" fill="#d8ccf0"/>
+    <ellipse cx="620" cy="640" rx="140" ry="80" fill="#d8ccf0"/>
+    <ellipse cx="640" cy="160" rx="90" ry="60" fill="#ddd5f2"/>
+  </g>
+
+  <!-- Các NST rải rác trong trường nhìn -->
+  <g>
+    <use href="#chrX" transform="translate(200 210) rotate(12) scale(1.15)"/>
+    <use href="#chrX" transform="translate(400 300) rotate(-24) scale(1.0)"/>
+    <use href="#chrV" transform="translate(560 220) rotate(30) scale(1.05)"/>
+    <use href="#chrX" transform="translate(300 470) rotate(48) scale(0.9)"/>
+    <use href="#chrRod" transform="translate(480 480) rotate(70) scale(1.1)"/>
+    <use href="#chrX" transform="translate(620 420) rotate(-8) scale(0.85)"/>
+    <use href="#chrV" transform="translate(180 580) rotate(-35) scale(1.0)"/>
+    <use href="#chrX" transform="translate(420 620) rotate(18) scale(1.2)"/>
+    <use href="#chrRod" transform="translate(580 620) rotate(105) scale(0.9)"/>
+    <use href="#chrX" transform="translate(280 330) rotate(65) scale(0.8)"/>
+    <use href="#chrV" transform="translate(520 130) rotate(-50) scale(0.85)"/>
+    <use href="#chrRod" transform="translate(120 400) rotate(20) scale(1.0)"/>
+  </g>
+
+  <!-- Hạt nhuộm nhỏ rải rác -->
+  <g fill="#8b5cf6" opacity="0.5" filter="url(#soft)">
+    <circle cx="150" cy="300" r="5"/>
+    <circle cx="350" cy="150" r="4"/>
+    <circle cx="500" cy="380" r="5"/>
+    <circle cx="250" cy="660" r="4"/>
+    <circle cx="660" cy="520" r="5"/>
+    <circle cx="90" cy="520" r="4"/>
+    <circle cx="700" cy="300" r="4"/>
+    <circle cx="450" cy="720" r="5"/>
+  </g>
+</svg>

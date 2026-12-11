@@ -1,0 +1,656 @@
+@import "tailwindcss";
+
+:root {
+  --ol-navy: #07224D;
+  --ol-primary: #1557D6;
+  --ol-bg-panel: #C5D5E8;
+  --ol-card: #FFFFFF;
+  --ol-bg-soft: #DCE8F6;
+  --ol-cyan: #00BCEB;
+  --ol-green: #16A34A;
+  --ol-yellow: #EAB308;
+  --ol-coral: #F43F5E;
+  --ol-text-main: #091E3A;
+  --ol-text-sub: #284263;
+  --ol-border: #8CAFD6;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+    background-color: var(--ol-bg-panel);
+    color: var(--ol-text-main);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  code, pre, .font-mono, .font-formula {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom high-contrast scrollbars for panels */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #D5E2F2;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #7A9CC6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4E76A8;
+}
+
+/* Mobile-first 100dvh shell & safe-area utilities (iOS & Android compatible) */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ol3d-app-shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ol3d-webgl-stage,
+.ol3d-webgl-stage canvas {
+  touch-action: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Nút đủ to để bấm bằng ngón tay trên màn hình cảm ứng (Tran 14:07):
+   nút trong app tối thiểu 40 px chiều cao khi dùng cảm ứng. Áp dụng cho
+   nút bấm chung; các nút trong thanh công cụ 3D và panel inspector được
+   hưởng trực tiếp vì chúng nằm trong .ol3d-app-shell. */
+@media (pointer: coarse) {
+  .ol3d-app-shell button {
+    min-height: 40px;
+  }
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Scoped utilities for KHTN 7 Bài 12 (Âm thanh trong chân không) */
+.font-mono-tabular {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'].lab-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].lab-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #090b0f;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease;
+}
+
+input[type='range'].lab-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.16);
+  background: #7dd3fc;
+}
+
+input[type='range'].lab-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #090b0f;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55);
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease;
+}
+
+.lab-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.lab-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lab-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+
+.lab-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* Scoped range slider for KHTN 8 Bài 15 (Áp suất của chất khí lên bình chứa — Bơm xe đạp 3D) */
+input[type="range"].pump-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].pump-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #273244;
+}
+
+input[type="range"].pump-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #0b0f17;
+  box-shadow: 0 1px 6px rgba(56, 189, 248, 0.35);
+  margin-top: -7px;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+input[type="range"].pump-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+  background: #7dd3fc;
+}
+
+input[type="range"].pump-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #273244;
+}
+
+input[type="range"].pump-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #0b0f17;
+  box-shadow: 0 1px 6px rgba(56, 189, 248, 0.35);
+}
+
+/* Scoped utilities for KHTN 8 Bài 7 (Xử lí khí độc của xe ô tô — Bộ xúc tác 3D) */
+.vi-prose {
+  white-space: normal;
+  word-spacing: normal;
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+}
+
+.sim-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: #1e293b;
+  cursor: pointer;
+}
+
+.sim-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2dd4bf;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.5);
+  cursor: pointer;
+}
+
+.sim-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2dd4bf;
+  border: 2px solid #0f172a;
+  cursor: pointer;
+}
+
+.sim-slider-amber::-webkit-slider-thumb {
+  background: #f59e0b;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.55);
+}
+
+.sim-slider-amber::-moz-range-thumb {
+  background: #f59e0b;
+}
+
+.study-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.study-scroll::-webkit-scrollbar-track {
+  background: rgba(15, 23, 38, 0.4);
+}
+
+.study-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 3px;
+}
+
+.study-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Scoped utilities for KHTN 8 Bài 16 (Nguyên lí máy nén thủy lực — Hình 16.5) */
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+input[type='range'].hydraulic-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #1e293b;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].hydraulic-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2px solid #0e131d;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+input[type='range'].hydraulic-slider::-webkit-slider-thumb:hover {
+  background: #7dd3fc;
+  transform: scale(1.08);
+}
+
+input[type='range'].hydraulic-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #1e293b;
+}
+
+input[type='range'].hydraulic-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2px solid #0e131d;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+  cursor: pointer;
+}
+
+/* Scoped utility for KHTN 8 Bài 16 Hình 16.11 (Bình xịt nước đơn giản) */
+.font-mono-num {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scoped utilities for Nhật thực & Nguyệt thực (KHTN 7) and Búa máy đóng cọc 3D */
+.tabular-numbers {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'].physics-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].physics-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.4);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s;
+}
+
+input[type='range'].physics-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+  background: #d97706;
+}
+
+input[type='range'].physics-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35);
+}
+
+input[type='range'].physics-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.4);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s;
+}
+
+input[type='range'].physics-slider:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.panel-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.panel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5);
+  border-radius: 999px;
+}
+
+/* Scoped range slider for KHTN 9 Hình 2.4 (Thế năng đàn hồi — Cây cung) */
+input[type='range'].bow-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].bow-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.65);
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type='range'].bow-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: #7dd3fc;
+}
+
+input[type='range'].bow-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.65);
+  cursor: pointer;
+}
+
+input[type='range'].bow-slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Scoped utilities for KHTN 8 (Mô Phỏng 3D Quá Trình Quang Hợp & Hô Hấp) */
+.glass-surface-day {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 10px 30px -8px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.glass-surface-night {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 12px 32px -8px rgba(2, 6, 23, 0.55),
+    0 2px 6px rgba(2, 6, 23, 0.35);
+}
+
+input[type='range'].photo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].photo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid currentColor;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].photo-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range'].photo-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid currentColor;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Scoped range slider for KHTN 8 (Chỉ thị pH Tự nhiên — Anthocyanin & Hoa Cẩm Tú Cầu) */
+input[type='range'].ph-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].ph-slider:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+input[type='range'].ph-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+input[type='range'].ph-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 2.5px solid #090d14;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 3px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].ph-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+input[type='range'].ph-slider:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+input[type='range'].ph-slider::-moz-range-track {
+  height: 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+input[type='range'].ph-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 2.5px solid #090d14;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 3px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Scoped utilities for KHTN 7 (Mô phỏng Phản xạ âm & Sóng siêu âm — Hình 14.2) */
+input[type='range'].sonar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.32);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].sonar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].sonar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range'].sonar-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+  cursor: pointer;
+}
+
+.hud-surface-dark {
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 12px 32px rgba(2, 6, 23, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.hud-surface-light {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.86) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Scoped range slider for KHTN 7 Bài 13 (Mô Phỏng 3D Đàn Ghita) */
+input[type='range'].guitar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].guitar-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+input[type='range'].guitar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #b45309;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  margin-top: -5px;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type='range'].guitar-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range'].guitar-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+input[type='range'].guitar-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #b45309;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+}
+
+
+
+
+
+
+

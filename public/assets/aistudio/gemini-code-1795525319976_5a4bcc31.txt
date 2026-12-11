@@ -1,0 +1,21 @@
+Hãy sửa chính xác 2 lỗi tương tác của "Bình chứa nước có van xả định lượng 1000 ml" (`proceduralArchetype === 'water-dispenser'`) trong `src/three-runtime/LabViewport3D.tsx` và `src/App.tsx`.
+
+LƯU Ý: Chỉ sửa đúng logic rót/xả nước của `water-dispenser` và khóa đúng `instanceId` đích nhận, tuyệt đối không làm hỏng các thiết bị 3D khác.
+
+1. KHÔNG NGHIÊNG / KHÔNG TRÚT BÌNH CẤP NƯỚC — PHẢI CHẢY TỪ VÒI NHƯ THỰC TẾ (`src/three-runtime/LabViewport3D.tsx`):
+   - Trong toàn bộ luồng hoạt ảnh rót chất lỏng (cả khi xác nhận hộp thoại "Chốt bắt dính từ tính · Định lượng rót" lẫn khi kéo thả rót nước):
+     + Kiểm tra nếu nguồn rót là `water-dispenser`: **TUYỆT ĐỐI KHÔNG** xoay nghiêng hay dịch chuyển thân Bình chứa nước (giữ nguyên `rotation.z = 0`, `rotation.x = 0` và đứng vững trên mặt bàn).
+     + Thay vào đó, chỉ kích hoạt **chế độ xả van vòi**:
+       * Xoay tay vặn van khóa sang trạng thái mở (`isValveOpen = true`).
+       * Hiển thị **dòng nước chảy thẳng đứng (vertical water stream)** xuất phát từ đúng đầu vòi xả (`measurement_anchor` / đầu vòi) chảy xuống thẳng vào miệng chiếc cốc đích đang hứng bên dưới trong suốt quá trình rót (khoảng 1.2–1.8 giây tùy thể tích ml).
+       * Cập nhật mượt mực nước giảm dần trong Bình chứa nước và dâng dần trong đúng chiếc cốc đích theo thời gian thực, kèm âm thanh rót nước, sau đó tự động xoay đóng van (`isValveOpen = false`) và tắt tia nước.
+
+2. KHÓA CHÍNH XÁC `instanceId` CỦA LY ĐÍCH — TUYỆT ĐỐI KHÔNG RÓT NHẦM LY KHÁC (`src/three-runtime/LabViewport3D.tsx` & `src/App.tsx`):
+   - Trong hộp thoại "Chốt bắt dính từ tính · Định lượng rót":
+     + Khi người dùng kéo một chiếc cốc cụ thể (ví dụ `Cốc đong 100ml (#2)`) lại gần `water-dispenser`, PHẢI lưu chính xác `targetInstanceId` của chính chiếc cốc đang được kéo đó (tuyệt đối không tìm lại bằng `instances.find` theo `assetId` hay `archetype`).
+     + Khi bấm "OK · Rót +... ml", chỉ cộng thể tích vào duy nhất `inst.instanceId === targetInstanceId`.
+   - Trong bảng điều khiển Van xả định lượng của `water-dispenser`:
+     + Khi người dùng bấm chọn một dụng cụ hứng nước trong danh sách (ví dụ `Cốc đong 100ml (#2)`), lưu chặt `selectedTargetInstanceId` theo `instanceId` (hiển thị rõ tên kèm số hiệu `#2` đang được chọn).
+     + Trong `handleDispenseWaterVolume` (`src/App.tsx`):
+       * Chỉ cộng nước vào đúng `inst.instanceId === targetInstanceId`.
+       * Trước khi đặt `targetInstanceId` vào vị trí dưới đầu vòi xả (`spoutPos`), kiểm tra xem có dụng cụ nào khác (`other.instanceId !== targetInstanceId`) đang chiếm vị trí dưới vòi không (khoảng cách `< 0.08m`). Nếu có, **tự động dịch chuyển dụng cụ cũ đó sang một bên trên mặt bàn** (ví dụ dịch theo trục X thêm `+0.13m` hoặc `-0.13m` trong giới hạn bàn) và gỡ `attachmentSlot` của nó về `'bench'`, để 2 chiếc cốc KHÔNG BAO GIỜ bị chồng đè lên nhau.

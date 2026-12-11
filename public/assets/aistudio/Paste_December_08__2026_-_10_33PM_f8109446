@@ -1,0 +1,362 @@
+Hãy cập nhật logic mô phỏng phản ứng hóa học giữa Sắt (Fe) và dung dịch Bạc nitrat (AgNO3) dựa trên tỉ lệ lượng chất (tỉ lệ mol k = n_AgNO3 / n_Fe) theo 3 trường hợp dưới đây. Giữ nguyên cấu trúc code hiện tại, chỉ chỉnh sửa phần tính toán phản ứng, hiệu ứng hình ảnh và thông tin hiển thị.
+
+### 1. Logic phản ứng theo tỉ lệ mol (k = n_AgNO3 / n_Fe)
+
+* **Trường hợp 1: AgNO3 thiếu hoặc vừa đủ tạo muối Fe(II) (k <= 2)**
+  * **Phương trình:** Fe + 2AgNO3 -> Fe(NO3)2 + 2Ag↓
+  * **Sản phẩm sau phản ứng:** Dung dịch Fe(NO3)2, kết tủa Ag. Nếu k < 2 thì còn Fe rắn dư.
+  * **Hiệu ứng hình ảnh:**
+    * Thanh/mẫu sắt tan một phần (nếu k < 2) hoặc tan hết (nếu k = 2).
+    * Lớp kim loại màu trắng bạc (Ag) ánh kim bám lên bề mặt sắt và rơi nhẹ xuống đáy.
+    * Dung dịch không màu chuyển dần sang màu **xanh lục nhạt** (đặc trưng của ion Fe2+, gợi ý mã màu `#A8D5BA` độ trong suốt cao).
+
+* **Trường hợp 2: AgNO3 trung gian (2 < k < 3)**
+  * **Cơ chế 2 giai đoạn:**
+    1. Fe + 2AgNO3 -> Fe(NO3)2 + 2Ag↓
+    2. Fe(NO3)2 + AgNO3 -> Fe(NO3)3 + Ag↓ (xảy ra một phần, tạo hỗn hợp 2 muối)
+  * **Sản phẩm sau phản ứng:** Hỗn hợp dung dịch Fe(NO3)2 và Fe(NO3)3, kết tủa Ag. Fe tan hoàn toàn.
+  * **Hiệu ứng hình ảnh:**
+    * Mẫu sắt tan hết hoàn toàn, tạo lượng lớn kết tủa trắng bạc (Ag) lắng đáy.
+    * Dung dịch chuyển màu theo tiến trình: không màu -> thoáng xanh lục nhạt -> **vàng xanh / vàng nhạt** (nội suy màu tuyến tính giữa xanh lục nhạt `#A8D5BA` và vàng nâu `#C88A2B` dựa theo giá trị k từ 2 đến 3).
+
+* **Trường hợp 3: AgNO3 vừa đủ lên Fe(III) hoặc dư (k >= 3)**
+  * **Phương trình tổng quát:** Fe + 3AgNO3 -> Fe(NO3)3 + 3Ag↓
+  * **Giải thích hiển thị:** Xảy ra 2 giai đoạn liên tiếp; do AgNO3 dư có tính oxi hóa mạnh nên oxi hóa tiếp Fe(NO3)2 thành Fe(NO3)3.
+  * **Sản phẩm sau phản ứng:** Dung dịch Fe(NO3)3, kết tủa Ag (và AgNO3 dư nếu k > 3). Fe tan hoàn toàn.
+  * **Hiệu ứng hình ảnh:**
+    * Mẫu sắt tan hết hoàn toàn, tạo nhiều kết tủa trắng bạc (Ag) lắng xuống đáy bình.
+    * Dung dịch chuyển màu mượt mà theo 2 nhịp: không màu -> thoáng xanh lục nhạt (giai đoạn đầu) -> chuyển hẳn sang màu **vàng nâu** (đặc trưng của ion Fe3+, gợi ý mã màu `#C88A2B`).
+
+### 2. Yêu cầu hiển thị & tương tác
+* **Hiệu ứng chuyển màu:** Dùng chuyển đổi mượt (smooth transition/lerp) theo thời gian phản ứng thay vì đổi màu đột ngột.
+* **Bảng thông tin / chú thích:** Tự động cập nhật đúng phương trình hóa học, trạng thái lượng chất (Thiếu / Vừa đủ / Dư), danh sách sản phẩm thu được và giải thích ngắn gọn hiện tượng quan sát được tương ứng với trường hợp đang chạy.
+* Nếu hệ thống hiện tại chưa tính theo số mol chính xác mà đang dùng chế độ chọn định tính (Thiếu / Vừa đủ / Dư), hãy ánh xạ: "Thiếu" -> k < 2, "Vừa đủ" -> k = 2 (tạo Fe(NO3)2), "Dư" -> k >= 3 (tạo Fe(NO3)3).
+Hãy xây dựng/cập nhật hệ thống mô phỏng phản ứng hóa học (Reaction Engine) cho phòng thí nghiệm ảo với **12 hóa chất** và **nguồn nhiệt (Đèn cồn / Đun nóng / Đốt ngoài không khí)** dưới đây. Khi học sinh cho các hóa chất vào cùng một vật chứa (ống nghiệm, cốc thủy tinh, bình tam giác, muỗng đốt...) hoặc hơ/đốt trên đèn cồn, hệ thống phải tự động nhận diện tổ hợp chất + điều kiện nhiệt độ + tỉ lệ lượng chất để hiển thị đúng hiệu ứng hình ảnh, phương trình hóa học và giải thích hiện tượng.
+
+---
+
+### PHẦN 1: DANH SÁCH HÓA CHẤT & TRẠNG THÁI MẶC ĐỊNH
+1. `AgNO3`: Dung dịch bạc nitrat (lỏng, trong suốt không màu)
+2. `Cu`: Vòng dây đồng (rắn, màu đỏ ánh kim)
+3. `Fe`: Thanh sắt (rắn, màu trắng xám ánh kim)
+4. `Zn`: Viên kẽm (rắn, màu xám xanh ánh kim)
+5. `S`: Bột lưu huỳnh (rắn dạng bột, màu vàng tươi, không tan và nổi một phần trên nước)
+6. `CaCO3`: Đá vôi / Canxi cacbonat (rắn dạng viên/bột, màu trắng, không tan trong nước)
+7. `CuSO4`: Dung dịch đồng(II) sunfat (lỏng, màu xanh lam `#1E88E5`)
+8. `Br2`: Dung dịch bromine 1M / nước brom (lỏng, màu nâu đỏ / vàng cam đậm `#B7410E`, có hơi nâu nhẹ)
+9. `HCl`: Dung dịch axit clohidric (lỏng, trong suốt không màu)
+10. `H2SO4`: Dung dịch axit sunfuric (lỏng, trong suốt không màu; mặc định là **loãng**, có thể thêm công tắc chuyển sang **đặc** nếu ứng dụng hỗ trợ)
+11. `NaOH_solid`: Sodium hydroxide dạng bột (rắn dạng bột/vảy trắng; **quan trọng:** khi gặp bất kỳ dung dịch chứa nước nào sẽ tự động hòa tan, tỏa nhiệt mạnh thành dung dịch kiềm `NaOH_aq` rồi phản ứng)
+12. `P`: Bột phosphorus đỏ (rắn dạng bột, màu đỏ nâu, không tan trong nước)
+* **Tác nhân đi kèm:** `Heat` (đun nóng bằng đèn cồn) và `Air_O2` (đốt trực tiếp ngoài không khí trên ngọn lửa đèn cồn).
+
+---
+
+### PHẦN 2: TOÀN BỘ CÁC TRƯỜNG HỢP PHẢN ỨNG XẢY RA
+
+#### NHÓM 1: ĐỐT HOẶC ĐUN NÓNG ĐƠN CHẤT / HỢP CHẤT (DÙNG ĐÈN CỒN + KHÔNG KHÍ)
+1. **Bột S + Đốt (O2):** `S + O2 -(t°)-> SO2↑`
+   * *Hiện tượng:* Lưu huỳnh nóng chảy rồi cháy với **ngọn lửa màu xanh nhạt**, có khí không màu mùi hắc bay lên (hiển thị nhãn cảnh báo khí độc SO2).
+2. **Bột P + Đốt (O2):** `4P + 5O2 -(t°)-> 2P2O5`
+   * *Hiện tượng:* Cháy sáng rực, tạo **khói trắng dày đặc** (hạt mịn P2O5) bay lên và bám trắng thành bình thủy tinh.
+3. **Vòng dây Cu + Đốt (O2):** `2Cu + O2 -(t°)-> 2CuO`
+   * *Hiện tượng:* Dây đồng nóng đỏ, bề mặt mất màu đỏ ánh kim, phủ dần một lớp oxit **màu đen** (CuO).
+4. **Thanh Fe + Đốt (O2):** `3Fe + 2O2 -(t°)-> Fe3O4`
+* *Hiện tượng:* Thanh sắt nóng đỏ rực, bề mặt xỉn sang màu **nâu đen** (nếu đốt ở nhiệt độ rất cao/bình chứa O2 sẽ bắn tia lửa sáng).
+5. **Viên Zn + Đốt (O2):** `2Zn + O2 -(t°)-> 2ZnO`
+   * *Hiện tượng:* Kẽm nóng chảy, cháy sáng nhẹ khi nung mạnh, bề mặt phủ lớp bột **màu trắng** (ZnO).
+6. **CaCO3 + Đun nóng mạnh:** `CaCO3 -(t° cao)-> CaO + CO2↑`
+   * *Hiện tượng:* Phân hủy chậm thành chất rắn màu trắng xốp (CaO) và giải phóng khí không màu CO2. *(Ghi chú hiển thị: Cần nhiệt độ rất cao ~900°C; nếu đun bằng đèn cồn thường phản ứng xảy ra rất yếu).*
+7. **Dung dịch AgNO3 + Đun cạn rồi nung mạnh:** `2AgNO3 -(t°)-> 2Ag + 2NO2↑ + O2↑`
+   * *Hiện tượng:* Nước bay hơi tạo muối trắng, tiếp tục nung mạnh có **khí màu nâu đỏ** (NO2) bay ra và để lại chất rắn màu xám bạc (Ag).
+
+---
+
+#### NHÓM 2: PHẢN ỨNG RẮN + RẮN KHI ĐUN NÓNG (KHÔNG ĐUN KHÔNG PHẢN ỨNG)
+1. **Thanh/bột Fe + Bột S + Đun nóng:** `Fe + S -(t°)-> FeS`
+   * *Hiện tượng:* Hỗn hợp nóng chảy, phản ứng tỏa nhiệt làm khối chất **phát sáng đỏ rực** dù đã tắt đèn cồn, tạo chất rắn **màu đen xám** (FeS).
+2. **Viên Zn + Bột S + Đun nóng:** `Zn + S -(t°)-> ZnS`
+   * *Hiện tượng:* Phản ứng mạnh, **bùng sáng**, tạo chất rắn **màu trắng xám** (ZnS).
+3. **Dây Cu + Bột S + Đun nóng:** `Cu + S -(t°)-> CuS`
+   * *Hiện tượng:* Lưu huỳnh nóng chảy phản ứng với đồng, dây đồng chuyển sang phủ lớp chất rắn **màu đen** (CuS).
+
+---
+
+#### NHÓM 3: PHẢN ỨNG VỚI DUNG DỊCH AgNO3
+1. **Fe + AgNO3 (chia theo tỉ lệ mol k = n_AgNO3 / n_Fe):**
+   * *k <= 2 (Thiếu / vừa đủ tạo Fe(II)):* `Fe + 2AgNO3 -> Fe(NO3)2 + 2Ag↓`. Sắt tan một phần (k < 2) hoặc tan hết (k = 2), lớp **bạc trắng ánh kim** bám ngoài và lắng đáy, dung dịch chuyển sang **xanh lục nhạt** (`#A8D5BA`).
+   * *2 < k < 3 (Trung gian):* Tạo hỗn hợp `Fe(NO3)2` và `Fe(NO3)3` + `Ag↓`. Sắt tan hết, dung dịch chuyển từ xanh lục nhạt sang **vàng xanh**.
+   * *k >= 3 (AgNO3 dư):* `Fe + 3AgNO3 -> Fe(NO3)3 + 3Ag↓` (qua 2 giai đoạn). Sắt tan hết, nhiều kết tủa trắng bạc lắng đáy, dung dịch chuyển qua xanh lục nhạt rồi sang hẳn **vàng nâu** (`#C88A2B`).
+2. **Cu + AgNO3:** `Cu + 2AgNO3 -> Cu(NO3)2 + 2Ag↓`
+   * *Hiện tượng:* Dây đồng tan dần, có lớp kim loại **màu trắng bạc** bám dày quanh dây đồng (hình dạng giống tinh thể tuyết bạc), dung dịch không màu chuyển dần sang **xanh lam** (`#1E88E5`).
+3. **Zn + AgNO3:** `Zn + 2AgNO3 -> Zn(NO3)2 + 2Ag↓`
+   * *Hiện tượng:* Viên kẽm tan dần, lớp **bạc trắng** bám lên kẽm và rơi xuống đáy, dung dịch vẫn **không màu**.
+4. **HCl + AgNO3:** `HCl + AgNO3 -> AgCl↓ + HNO3`
+   * *Hiện tượng:* Xuất hiện ngay **kết tủa trắng** (AgCl) đục đặc, lắng xuống đáy, không tan.
+5. **NaOH (bột) + AgNO3:** `2AgNO3 + 2NaOH -> Ag2O↓ + 2NaNO3 + H2O`
+   * *Hiện tượng:* Bột NaOH tan ra, lập tức xuất hiện **kết tủa màu nâu đen** (Ag2O) do AgOH không bền tự phân hủy ngay.
+6. **Dung dịch Br2 + AgNO3:** `Br2 + H2O + AgNO3 -> AgBr↓ + HBrO + HNO3`
+   * *Hiện tượng:* Màu nâu đỏ của dung dịch brom nhạt dần, xuất hiện **kết tủa màu vàng nhạt** (AgBr).
+7. **H2SO4 + AgNO3:**
+   * *Nếu H2SO4 loãng:* Không có hiện tượng rõ rệt (dung dịch trong suốt).
+   * *Nếu H2SO4 nồng độ cao/đặc:* Xuất hiện vẩn đục / **kết tủa trắng ít tan** (`Ag2SO4`).
+
+---
+
+#### NHÓM 4: PHẢN ỨNG VỚI DUNG DỊCH CuSO4 (XANH LAM)
+1. **Fe + CuSO4:** `Fe + CuSO4 -> FeSO4 + Cu↓`
+   * *Hiện tượng:* Lớp kim loại **màu đỏ nâu** (Cu) bám lên thanh sắt, dung dịch xanh lam nhạt màu dần và chuyển sang **xanh lục nhạt** (`#A8D5BA`).
+2. **Zn + CuSO4:** `Zn + CuSO4 -> ZnSO4 + Cu↓`
+   * *Hiện tượng:* Lớp kim loại **màu đỏ nâu** (Cu) bám lên viên kẽm, dung dịch xanh lam nhạt dần thành **không màu**.
+3. **NaOH (bột) + CuSO4:** `CuSO4 + 2NaOH -> Cu(OH)2↓ + Na2SO4`
+   * *Hiện tượng:* Xuất hiện **kết tủa keo màu xanh lam đậm** (`#0D47A1`), dung dịch nhạt màu (mất màu nếu NaOH dư).
+   * *Phản ứng nối tiếp khi ĐUN NÓNG:* `Cu(OH)2 -(t°)-> CuO↓ + H2O` -> Kết tủa xanh lam chuyển dần sang kết tủa **màu đen** (CuO).
+
+---
+
+#### NHÓM 5: PHẢN ỨNG VỚI AXIT HCl
+1. **Fe + HCl:** `Fe + 2HCl -> FeCl2 + H2↑`
+   * *Hiện tượng:* Thanh sắt tan dần, **sủi bọt khí không màu** (H2) đều đặn, dung dịch chuyển sang **xanh lục nhạt**. (Đun nóng sủi khí mạnh hơn).
+2. **Zn + HCl:** `Zn + 2HCl -> ZnCl2 + H2↑`
+   * *Hiện tượng:* Viên kẽm tan nhanh, **sủi bọt khí không màu rất mạnh** (nhanh hơn Fe), dung dịch **không màu**, ống nghiệm hơi ấm.
+3. **CaCO3 + HCl:** `CaCO3 + 2HCl -> CaCl2 + CO2↑ + H2O`
+   * *Hiện tượng:* Đá vôi tan dần, **sủi bọt khí mạnh** (CO2), dung dịch không màu.
+4. **NaOH (bột) + HCl:** `NaOH + HCl -> NaCl + H2O`
+   * *Hiện tượng:* Bột NaOH tan rất nhanh, phản ứng trung hòa **tỏa nhiệt mạnh** (hiển thị nhiệt độ tăng / hơi ấm bốc nhẹ), dung dịch vẫn trong suốt không màu, không sủi khí, không kết tủa.
+
+---
+
+#### NHÓM 6: PHẢN ỨNG VỚI AXIT H2SO4
+*(A) Trường hợp H2SO4 loãng (mặc định):*
+1. **Fe + H2SO4 loãng:** `Fe + H2SO4 -> FeSO4 + H2↑`
+   * *Hiện tượng:* Thanh sắt tan dần, **sủi bọt khí không màu** (H2), dung dịch chuyển **xanh lục nhạt**.
+2. **Zn + H2SO4 loãng:** `Zn + H2SO4 -> ZnSO4 + H2↑`
+   * *Hiện tượng:* Viên kẽm tan nhanh, **sủi bọt khí mạnh** (H2), dung dịch **không màu**.
+3. **CaCO3 + H2SO4 loãng:** `CaCO3 + H2SO4 -> CaSO4↓ + CO2↑ + H2O`
+   * *Hiện tượng:* Ban đầu **sủi bọt khí CO2**, nhưng chỉ sau một lúc phản ứng **chậm dần rồi dừng hẳn** do lớp kết tủa trắng ít tan `CaSO4` bám chặt bao bọc bề mặt đá vôi ngăn axit tiếp xúc.
+4. **NaOH (bột) + H2SO4 loãng:** `2NaOH + H2SO4 -> Na2SO4 + 2H2O`
+   * *Hiện tượng:* Bột NaOH tan nhanh, phản ứng **tỏa nhiệt rất mạnh**, dung dịch trong suốt không màu.
+
+*(B) Trường hợp H2SO4 đặc (nếu người dùng bật chế độ đặc):*
+* **Cu + H2SO4 đặc, nóng:** `Cu + 2H2SO4 -(t°)-> CuSO4 + SO2↑ + 2H2O` -> Sủi khí mùi hắc (SO2), dây đồng tan, dung dịch chuyển **xanh lam**. (Ở nhiệt độ thường phản ứng rất chậm/không rõ).
+* **Fe + H2SO4 đặc:**
+  * *Nguội:* **Thụ động hóa**, không phản ứng (hiển thị giải thích).
+  * *Đun nóng:* `2Fe + 6H2SO4 -(t°)-> Fe2(SO4)3 + 3SO2↑ + 6H2O` -> Khí SO2 mùi hắc, dung dịch màu **vàng nâu** (nếu Fe dư tạo tiếp `FeSO4` xanh lục nhạt).
+* **Zn + H2SO4 đặc, nóng:** Sủi khí mùi hắc SO2 (có thể kèm mùi trứng thối H2S / vẩn vàng S), dung dịch không màu.
+* **S + H2SO4 đặc, nóng:** `S + 2H2SO4 -(t°)-> 3SO2↑ + 2H2O` -> Bột S tan dần khi đun nóng, sủi khí mùi hắc SO2.
+* **P + H2SO4 đặc, nóng:** `2P + 5H2SO4 -(t°)-> 2H3PO4 + 5SO2↑ + 2H2O` -> Bột P tan dần khi đun nóng, sủi khí mùi hắc SO2.
+
+---
+
+#### NHÓM 7: PHẢN ỨNG VỚI DUNG DỊCH BROMINE (Br2 1M - NÂU ĐỎ)
+1. **Fe + dd Br2:**
+   * *Br2 dư:* `2Fe + 3Br2 -> 2FeBr3` -> Sắt tan, dung dịch chuyển sang **màu vàng nâu** (nếu Br2 dư nhiều vẫn còn ánh nâu đỏ).
+   * *Fe dư:* `Fe + Br2 -> FeBr2` -> Sắt tan một phần, **mất màu nâu đỏ** của nước brom, dung dịch chuyển sang **xanh lục nhạt**.
+2. **Zn + dd Br2:** `Zn + Br2 -> ZnBr2`
+   * *Hiện tượng:* Viên kẽm tan dần, dung dịch **mất màu nâu đỏ** dần thành **không màu**, tỏa nhiệt nhẹ.
+3. **Cu + dd Br2:** `Cu + Br2 -> CuBr2`
+   * *Hiện tượng:* Dây đồng tan chậm (nhanh hơn khi đun nhẹ), dung dịch mất màu nâu đỏ chuyển sang **xanh lục / xanh lam**.
+4. **NaOH (bột) + dd Br2:**
+   * *Nhiệt độ thường:* `Br2 + 2NaOH -> NaBr + NaBrO + H2O`
+   * *Đun nóng:* `3Br2 + 6NaOH -(t°)-> 5NaBr + NaBrO3 + 3H2O`
+   * *Hiện tượng:* Bột NaOH tan nhanh, dung dịch **mất màu nâu đỏ rất nhanh** chuyển thành **không màu** (hoặc vàng cực nhạt), tỏa nhiệt.
+5. **Bột P + dd Br2:** `2P + 5Br2 + 8H2O -> 2H3PO4 + 10HBr`
+* *Hiện tượng:* Bột P tan dần (nhanh hơn khi đun nhẹ), dung dịch **nhạt và mất màu nâu đỏ**, tỏa nhiệt.
+6. **Bột S + dd Br2:**
+   * *Nhiệt độ thường:* Hầu như không phản ứng rõ rệt.
+   * *Đun nóng lâu:* `S + 3Br2 + 4H2O -(t°)-> H2SO4 + 6HBr` -> Màu nâu đỏ nhạt dần rất chậm.
+
+---
+
+#### NHÓM 8: PHẢN ỨNG ĐẶC BIỆT CỦA NaOH BỘT KHI CÓ NƯỚC / ĐUN NÓNG
+1. **NaOH bột + Nước (nếu có nước tinh khiết):** Tan hoàn toàn, **tỏa nhiệt mạnh**, tạo dung dịch kiềm không màu.
+2. **Zn + NaOH (chỉ khi đã hòa tan thành dung dịch / có nước):** `Zn + 2NaOH + 2H2O -> Na2[Zn(OH)4] + H2↑` (hoặc viết gọn `Zn + 2NaOH -> Na2ZnO2 + H2↑`)
+   * *Hiện tượng:* Viên kẽm tan dần và **sủi bọt khí H2** (xảy ra nhanh rõ rệt hơn khi đun nóng). *Lưu ý: Nếu chỉ trộn viên Zn khô + bột NaOH khô ở nhiệt độ thường thì KHÔNG phản ứng.*
+3. **Bột S + dung dịch NaOH + Đun nóng:** `3S + 6NaOH -(t°)-> 2Na2S + Na2SO3 + 3H2O`
+   * *Hiện tượng:* Ở nhiệt độ thường không phản ứng; khi đun sôi, bột S tan dần tạo dung dịch màu **vàng cam**.
+
+---
+
+#### NHÓM 9: PHẢN ỨNG NỐI TIẾP (KHI HỌC SINH ĐỔ THÊM CHẤT THỨ 3 VÀO SẢN PHẨM)
+Hệ thống cần lưu danh sách **chất hiện có thực tế trong bình** (sau phản ứng trước) để xử lý tiếp các chuỗi phổ biến sau:
+* `Cu(OH)2↓` (xanh lam) + `HCl` hoặc `H2SO4` -> Kết tủa tan lại thành dung dịch **xanh lam trong suốt** (`CuCl2` / `CuSO4`).
+* `FeCl2` / `FeSO4` / `Fe(NO3)2` (tạo ra từ phản ứng trước) + `NaOH` -> Kết tủa **trắng xanh** `Fe(OH)2`, tiếp xúc không khí chuyển dần sang **nâu đỏ** `Fe(OH)3`.
+* `Fe(NO3)3` / `FeBr3` (vàng nâu) + `NaOH` -> Kết tủa **nâu đỏ** `Fe(OH)3`.
+* `Fe(NO3)3` (vàng nâu) + `Cu` hoặc `Fe` -> Dung dịch chuyển màu (`Cu` tạo dd xanh lam `Cu(NO3)2` + xanh lục `Fe(NO3)2`; `Fe` khử về `Fe(NO3)2` xanh lục nhạt).
+* `CaO` (tạo ra sau khi nung `CaCO3`) + dung dịch chứa nước -> Tỏa nhiệt mạnh tạo vẩn trắng `Ca(OH)2`.
+
+---
+
+### PHẦN 3: TOÀN BỘ CÁC TRƯỜNG HỢP KHÔNG XẢY RA PHẢN ỨNG
+Khi học sinh kết hợp các chất không có trong Phần 2, hệ thống **KHÔNG báo lỗi**, mà hiển thị trạng thái **Không xảy ra phản ứng hóa học**, mô phỏng đúng vật lý (chìm/nổi/pha loãng màu) và hiện thông báo giải thích theo đúng lý do:
+
+1. **Kim loại + Kim loại (`Cu`, `Fe`, `Zn` trộn với nhau):** Nằm cạnh nhau trong bình, không phản ứng.
+2. **Chất rắn khô + Chất rắn khô ở nhiệt độ thường (không đun):** (`Fe/Cu/Zn/CaCO3/NaOH_solid/S/P` trộn khô) -> Chỉ tạo hỗn hợp vật lý, không phản ứng. *(Gợi ý nhẹ trên UI nếu là cặp `Fe+S`, `Zn+S`, `Cu+S`: "Thử dùng đèn cồn đun nóng hỗn hợp này").*
+3. **Cu + HCl hoặc H2SO4 loãng:** Dây đồng chìm xuống đáy, không sủi khí. *Giải thích:* "Đồng (Cu) đứng sau Hidro (H) trong dãy hoạt động hóa học nên không đẩy được H2 ra khỏi axit loãng."
+4. **Kim loại + Muối của chính nó hoặc kim loại mạnh hơn (`Cu + CuSO4`):** Không phản ứng, dung dịch giữ nguyên màu xanh lam.
+5. **Phi kim (`S`, `P` đỏ) + Axit loãng (`HCl`, `H2SO4` loãng) / Muối (`CuSO4`, `AgNO3` thường) / `CaCO3`:** Không phản ứng. *(Bột S nổi một phần trên mặt thoáng do kỵ nước; bột P đỏ chìm/lơ lửng).*
+6. **P đỏ + NaOH (dù có nước hay đun nóng nhẹ):** Không phản ứng *(chỉ phốt pho trắng mới phản ứng với kiềm)*.
+7. **CaCO3 + Muối trung hòa (`CuSO4`, `AgNO3`) hoặc NaOH hoặc Nước:** Đá vôi không tan, lắng xuống đáy bình, không có hiện tượng.
+8. **CaCO3 + dd Br2:** Không có hiện tượng rõ rệt trong chương trình phổ thông (nước brom chỉ có tính axit rất yếu).
+9. **Axit + Axit (`HCl + H2SO4`):** Trộn lẫn thành dung dịch không màu, không xảy ra phản ứng hóa học.
+10. **CuSO4 + HCl / H2SO4 / dd Br2 / AgNO3 (thường):** Không tạo kết tủa hay khí, chỉ pha trộn màu dung dịch.
+11. **Br2 + HCl / H2SO4:** Không phản ứng, dung dịch vẫn giữ màu nâu đỏ/vàng cam pha loãng.
+
+---
+
+### PHẦN 4: YÊU CẦU HIỂN THỊ GIAO DIỆN (UI) & HIỆU ỨNG
+Mỗi khi có tổ hợp chất được tạo ra (hoặc bật/tắt đèn cồn), cập nhật bảng **Thông tin phản ứng** theo cấu trúc:
+* **Trạng thái:** `[Xảy ra phản ứng]` (màu xanh lá) hoặc `[Không xảy ra phản ứng]` (màu xám) hoặc `[Cần thêm điều kiện: Đun nóng / Nước]` (màu cam).
+* **Phương trình hóa học:** Hiển thị rõ dạng cân bằng (có mũi tên điều kiện `t°`, ký hiệu `↓`, `↑`).
+* **Tỉ lệ / Trạng thái lượng chất:** Hiển thị Thiếu / Vừa đủ / Dư (đặc biệt cho `Fe + AgNO3` và `Fe + Br2`).
+* **Mô tả hiện tượng & Giải thích ngắn:** 1–2 câu súc tích chuẩn kiến thức Khoa học tự nhiên THCS/THPT.
+* **Hiệu ứng 3D/2D đồng bộ:** Chuyển màu dung dịch mượt (smooth transition), hiệu ứng hạt (sủi bọt khí, kết tủa lắng đáy, khói trắng/khí nâu đỏ bay lên, thanh kim loại mòn dần và đổi màu lớp phủ bề mặt, biểu tượng nhiệt kế tăng khi phản ứng tỏa nhiệt mạnh như `NaOH + axit`).
+Hãy mở rộng hệ thống Reaction Engine hiện tại để hỗ trợ **phản ứng nối tiếp (Chained / Secondary Reactions)**. Thay vì chỉ kiểm tra cặp hóa chất ban đầu, mỗi vật chứa (ống nghiệm, cốc, bình) phải lưu danh sách động các chất và ion thực tế đang tồn tại bên trong sau mỗi phản ứng (`vesselContents`), đồng thời cho phép các chất sản phẩm vừa sinh ra tiếp tục tương tác với **12 hóa chất gốc**, với **nhau**, và với **nhiệt độ (đèn cồn) / không khí**.
+
+---
+
+### PHẦN 1: QUẢN LÝ DANH SÁCH CHẤT SẢN PHẨM MỚI TRONG BÌNH
+Hệ thống cần bổ sung định nghĩa trạng thái và màu sắc cho các sản phẩm sinh ra từ các phản ứng trước:
+* **Oxit kim loại (rắn):** `CuO` (đen), `Fe3O4` (nâu đen), `Fe2O3` (đỏ nâu), `ZnO` (trắng), `CaO` (trắng xốp), `Ag2O` (kết tủa nâu đen).
+* **Khí & Oxit phi kim:** `SO2` (khí mùi hắc), `CO2` (khí không màu), `H2` (khí không màu, nhẹ), `NO` (khí không màu, hóa nâu đỏ ngay khi gặp không khí), `NO2` (khí nâu đỏ), `H2S` (khí mùi trứng thối), `P2O5` (khói/bột trắng).
+* **Muối Sunfua:** `FeS` (rắn đen xám), `ZnS` (rắn trắng xám), `CuS` (rắn/kết tủa đen), `Ag2S` (kết tủa đen), `Na2S` (dung dịch).
+* **Muối tan theo ion kim loại:**
+  * Nhóm `Fe2+`: `Fe(NO3)2`, `FeCl2`, `FeSO4`, `FeBr2` (dd xanh lục nhạt `#A8D5BA`).
+  * Nhóm `Fe3+`: `Fe(NO3)3`, `FeBr3`, `Fe2(SO4)3` (dd vàng nâu `#C88A2B`).
+  * Nhóm `Cu2+`: `Cu(NO3)2`, `CuCl2`, `CuBr2` (dd xanh lam `#1E88E5` / xanh lục).
+  * Nhóm `Zn2+`: `Zn(NO3)2`, `ZnCl2`, `ZnSO4`, `ZnBr2` (dd không màu) và phức `Na2[Zn(OH)4]` (dd không màu).
+  * Nhóm muối khác: `CaCl2`, `Ca(HCO3)2`, `NaCl`, `Na2SO4`, `NaNO3`, `NaBr`, `NaBrO`, `NaBrO3`, `Na2SO3`, `Na2CO3`, `NaHCO3` (đều không màu).
+* **Hidroxit & Bazơ mới:** `Cu(OH)2` (kết tủa keo xanh lam đậm), `Fe(OH)2` (kết tủa trắng xanh), `Fe(OH)3` (kết tủa keo nâu đỏ), `Zn(OH)2` (kết tủa keo trắng), `Ca(OH)2` (dd kiềm / vẩn trắng).
+* **Axit mới:** `HNO3`, `H3PO4`, `HBr` (dd không màu).
+* **Kết tủa bền & Kim loại sinh ra:** `AgCl` (trắng), `AgBr` (vàng nhạt), `CaSO4` (ít tan, trắng), `CaSO3` (trắng), `Ag` (bột/lớp phủ trắng bạc), `Cu` (đỏ nâu), `Fe` (xám đen).
+
+---
+
+### PHẦN 2: QUY TẮC PHẢN ỨNG MỞ RỘNG (SẢN PHẨM + CHẤT GỐC & SẢN PHẨM + SẢN PHẨM)
+
+#### NHÓM A: PHẢN ỨNG CỦA CÁC OXIT KIM LOẠI (`CuO`, `Fe3O4`, `Fe2O3`, `ZnO`, `CaO`, `Ag2O`)
+1. **Tác dụng với Axit (`HCl`, `H2SO4`, `HNO3`, `HBr`, `H3PO4`):**
+   * `CuO` (đen) + axit -> Bột đen tan dần, tạo dd **xanh lam** (`Cu2+`).
+   * `Fe3O4` (nâu đen) + `HCl` / `H2SO4 loãng` -> Tan tạo hỗn hợp `Fe2+` và `Fe3+` (dd **vàng xanh / vàng nâu**). Với `HNO3` -> lên hết `Fe(NO3)3` (vàng nâu) + khí `NO` hóa nâu.
+* `Fe2O3` (đỏ nâu) + axit -> Tan tạo dd `Fe3+` (**vàng nâu**).
+   * `ZnO` (trắng) + axit -> Tan tạo dd **không màu** (`Zn2+`).
+   * `CaO` (trắng) + axit -> Tan nhanh, tỏa nhiệt mạnh (`CaO + H2SO4` bị chậm lại do tạo vẩn `CaSO4`).
+   * `Ag2O` (nâu đen) + `2HNO3` -> Tan hết thành dd `AgNO3` **không màu**.
+   * `Ag2O` (nâu đen) + `2HCl` / `2HBr` -> Kết tủa nâu đen chuyển thành kết tủa **trắng** (`AgCl`) hoặc **vàng nhạt** (`AgBr`).
+2. **Tác dụng với Nước / Dung dịch kiềm (`NaOH`):**
+   * `CaO` + nước (hoặc bất kỳ dd có nước nào) -> **Tỏa nhiệt mạnh**, tạo dd `Ca(OH)2` (nước vôi trong, nếu nhiều CaO sẽ có vẩn đục trắng).
+   * **`ZnO` (lưỡng tính) + dd `NaOH`:** `ZnO + 2NaOH + H2O -> Na2[Zn(OH)4]` -> Bột trắng `ZnO` **tan hết** thành dd trong suốt không màu.
+3. **Nhiệt phân & Khử oxit bằng khí `H2` (khi có đèn cồn):**
+   * `Ag2O` + đun nóng -> `2Ag + 1/2 O2↑` (rắn nâu đen chuyển sang xám bạc).
+   * `CuO` / `Fe3O4` / `Fe2O3` + dòng khí `H2` (đun nóng) -> Bị khử về kim loại tương ứng (`Cu` đỏ, `Fe` xám đen) + hơi nước đọng thành ống nghiệm.
+
+---
+
+#### NHÓM B: PHẢN ỨNG CỦA KHÍ & OXIT PHI KIM (`P2O5`, `SO2`, `CO2`, `H2`, `NO2`, `H2S`)
+1. **`P2O5` (khói/bột trắng) + Nước (hoặc bất kỳ dung dịch nước nào):**
+   * `P2O5 + 3H2O -> 2H3PO4` -> Tan nhanh, tỏa nhiệt, tạo môi trường axit `H3PO4` (sau đó tiếp tục phản ứng với bazơ/kim loại/oxit có trong bình).
+2. **`CO2` (khí tạo từ `CaCO3 + axit` hoặc nung `CaCO3`):**
+   * + `Ca(OH)2` (tạo từ `CaO + H2O`): Lúc đầu tạo **kết tủa trắng đục** `CaCO3↓` (làm đục nước vôi trong); nếu sục `CO2` **dư**, kết tủa tan dần thành dd trong suốt `Ca(HCO3)2`.
+   * + dd `NaOH`: Tạo `Na2CO3` (nếu `NaOH` dư) hoặc `NaHCO3` (nếu `CO2` dư), dd không màu.
+   * + dd `Na2[Zn(OH)4]`: Xuất hiện **kết tủa keo trắng** `Zn(OH)2↓`.
+3. **`SO2` (khí tạo từ đốt `S` hoặc `H2SO4 đặc`):**
+   * + dd `Br2` (nâu đỏ) + `H2O`: `SO2 + Br2 + 2H2O -> H2SO4 + 2HBr` -> **Làm mất màu nâu đỏ của nước brom rất nhanh**.
+   * + `Ca(OH)2` -> Kết tủa trắng `CaSO3↓` (dư `SO2` tan lại). + `NaOH` -> dd `Na2SO3` / `NaHSO3` không màu.
+4. **`H2S` (khí mùi trứng thối tạo từ `FeS`/`ZnS` + axit):**
+   * + `CuSO4` / `Cu2+` -> **Kết tủa đen** `CuS↓` ngay lập tức.
+   * + `AgNO3` -> **Kết tủa đen** `Ag2S↓`.
+   * + dd `Br2` -> Mất màu nước brom (`H2S + 4Br2 + 4H2O -> H2SO4 + 8HBr`, hoặc tạo vẩn đục vàng `S` nếu `Br2` thiếu).
+   * + `SO2` (2 khí gặp nhau) -> `2H2S + SO2 -> 3S↓ + 2H2O` (tạo lớp bột **màu vàng** bám thành bình).
+   * + `Fe3+` -> Khử `Fe3+` về `Fe2+` (vàng nâu sang xanh lục nhạt) kèm vẩn đục vàng `S`.
+5. **`H2` + Đốt trên đèn cồn (`O2`):** `2H2 + O2 -(t°)-> 2H2O` -> Cháy với ngọn lửa xanh nhạt, phát tiếng nổ nhỏ (cảnh báo nổ mạnh nếu trộn sẵn tỉ lệ 2:1 với không khí).
+6. **`NO2` (nâu đỏ) + `NaOH` / `Ca(OH)2`:** Mất màu khí nâu đỏ, tạo hỗn hợp muối nitrat và nitrit không màu.
+
+---
+
+#### NHÓM C: PHẢN ỨNG CỦA MUỐI SUNFUA (`FeS`, `ZnS`, `CuS`, `Na2S`)
+1. **`FeS` (đen) + `HCl` / `H2SO4 loãng` / `HBr`:** Tan dần, sủi **khí `H2S↑` mùi trứng thối**, dd chuyển **xanh lục nhạt** (`Fe2+`).
+2. **`ZnS` (trắng xám) + `HCl` / `H2SO4 loãng` / `HBr`:** Tan dần, sủi **khí `H2S↑` mùi trứng thối**, dd **không màu** (`Zn2+`).
+3. **`FeS` / `ZnS` / `CuS` + `HNO3` (hoặc `H2SO4 đặc nóng`):** Bị oxi hóa tan hết, tạo khí `NO`/`NO2` (hoặc `SO2`) và muối `Fe3+`/`Zn2+`/`Cu2+`.
+4. **`Na2S` (dd tạo từ `S + NaOH` nóng):**
+   * + axit (`HCl`, `H2SO4 loãng`) -> Sủi khí `H2S↑` mùi trứng thối.
+   * + `Cu2+` -> kết tủa đen `CuS↓`; + `AgNO3` -> kết tủa đen `Ag2S↓`; + `Fe2+` -> kết tủa đen `FeS↓`; + `Zn2+` -> kết tủa trắng `ZnS↓`; + `Fe3+` -> kết tủa vàng `S` + `FeS` đen.
+
+---
+
+#### NHÓM D: PHẢN ỨNG CỦA MUỐI SẮT II (`Fe2+`) VÀ SẮT III (`Fe3+`)
+1. **Nhóm `Fe2+` (`Fe(NO3)2`, `FeCl2`, `FeSO4`, `FeBr2` - xanh lục nhạt):**
+   * + `Zn` -> Kẽm đẩy sắt: `Zn + Fe2+ -> Zn2+ + Fe↓` (lớp sắt xám đen bám lên kẽm, dd nhạt màu thành không màu).
+   * + `NaOH` / `Ca(OH)2` -> **Kết tủa trắng xanh** `Fe(OH)2↓`; sau 3–5 giây tiếp xúc không khí chuyển dần sang **nâu đỏ** `Fe(OH)3↓` (`4Fe(OH)2 + O2 + 2H2O -> 4Fe(OH)3`).
+   * + `AgNO3` -> `Fe2+ + Ag+ -> Fe3+ + Ag↓`: Xuất hiện kết tủa trắng bạc `Ag`, dd chuyển sang **vàng nâu**. *(Lưu ý: Nếu là `FeCl2` sẽ tạo đồng thời kết tủa trắng `AgCl` + `Ag`; nếu là `FeBr2` tạo `AgBr` vàng nhạt + `Ag`).*
+   * + dd `Br2` -> Nước brom mất màu nâu đỏ, dd chuyển sang **vàng nâu** (`Fe3+`).
+   * **Phản ứng đặc biệt `Fe(NO3)2` + `HCl` / `H2SO4` (hoặc `Fe2+` + `H+` + `NO3-`):**
+     * `3Fe2+ + 4H+ + NO3- -> 3Fe3+ + NO↑ + 2H2O`.
+     * *Hiện tượng:* Dung dịch từ xanh lục nhạt chuyển sang **vàng nâu**, có bọt khí không màu `NO` bay lên và **hóa nâu đỏ (`NO2`)** ngay tại miệng bình khi gặp không khí.
+2. **Nhóm `Fe3+` (`Fe(NO3)3`, `FeBr3`, `Fe2(SO4)3` - vàng nâu):**
+   * + `Fe` -> `2Fe3+ + Fe -> 3Fe2+`: Sắt tan, dd từ **vàng nâu** chuyển về **xanh lục nhạt**.
+   * + `Cu` -> `2Fe3+ + Cu -> 2Fe2+ + Cu2+`: Đồng tan, dd từ **vàng nâu** chuyển sang **xanh lục / xanh lam**.
+   * + `Zn` -> Giai đoạn 1: về `Fe2+` (xanh lục nhạt); nếu `Zn` **dư**, giai đoạn 2 đẩy `Fe↓` ra làm dd mất màu thành **không màu**.
+   * + `NaOH` / `Ca(OH)2` -> **Kết tủa keo nâu đỏ** `Fe(OH)3↓`.
+---
+
+#### NHÓM E: PHẢN ỨNG CỦA MUỐI ĐỒNG II (`Cu2+`) VÀ KẼM (`Zn2+` LƯỠNG TÍNH)
+1. **Nhóm `Cu2+` (`Cu(NO3)2`, `CuCl2`, `CuBr2` - xanh lam):**
+   * + `Fe` / `Zn` -> Đẩy `Cu` (lớp kim loại đỏ nâu bám lên thanh Fe/Zn), dd xanh lam chuyển sang xanh lục nhạt (với Fe) hoặc không màu (với Zn).
+   * + `NaOH` / `Ca(OH)2` -> **Kết tủa keo xanh lam đậm** `Cu(OH)2↓`.
+2. **Nhóm `Zn2+` (`Zn(NO3)2`, `ZnCl2`, `ZnSO4`, `ZnBr2`) & Phức `Na2[Zn(OH)4]` (TÍNH LƯỠNG TÍNH):**
+   * `Zn2+` + `NaOH` / `Ca(OH)2` **(vừa đủ)** -> **Kết tủa keo trắng** `Zn(OH)2↓`.
+   * Tiếp tục thêm `NaOH` / `Ca(OH)2` **(dư)** -> Kết tủa keo trắng **tan dần thành dung dịch trong suốt không màu** `Na2[Zn(OH)4]`.
+   * Ngược lại, nhỏ từ từ axit (`HCl`, `H2SO4`, `HNO3`, `HBr`) vào `Na2[Zn(OH)4]`:
+     * *Axit vừa đủ:* Xuất hiện **kết tủa keo trắng** `Zn(OH)2↓`.
+     * *Axit dư:* Kết tủa keo trắng **tan lại** tạo dung dịch trong suốt `Zn2+`.
+
+---
+
+#### NHÓM F: PHẢN ỨNG CỦA CÁC KẾT TỦA HIDROXIT (`Cu(OH)2`, `Fe(OH)2`, `Fe(OH)3`, `Zn(OH)2`)
+1. **Tác dụng với Axit (`HCl`, `H2SO4`, `HNO3`, `HBr`, `H3PO4`):**
+   * Tất cả kết tủa hidroxit đều **tan hết** thành dung dịch muối tương ứng (`Cu2+` xanh lam, `Fe2+` xanh lục nhạt, `Fe3+` vàng nâu, `Zn2+` không màu).
+   * *Lưu ý:* `Fe(OH)2` + `HNO3` -> dd **vàng nâu** `Fe(NO3)3` + khí `NO` hóa nâu đỏ ngoài không khí.
+2. **Tác dụng với `NaOH`:** Chỉ `Zn(OH)2` tan (lưỡng tính). Ba chất `Cu(OH)2`, `Fe(OH)2`, `Fe(OH)3` **KHÔNG tan**.
+3. **Nhiệt phân (khi đun nóng bằng đèn cồn):**
+   * `Cu(OH)2` (xanh lam) `-(t°)-> CuO` (**đen**) + `H2O`.
+   * `2Fe(OH)3` (nâu đỏ) `-(t°)-> Fe2O3` (**đỏ nâu thẫm**) + `3H2O`.
+   * `Fe(OH)2` (trắng xanh) + `O2` (không khí) `-(t°)-> Fe2O3` (**đỏ nâu**) + `H2O`.
+   * `Zn(OH)2` (trắng) `-(t°)-> ZnO` (**trắng**) + `H2O`.
+
+---
+
+#### NHÓM G: PHẢN ỨNG CỦA CÁC AXIT MỚI SINH RA (`HNO3`, `H3PO4`, `HBr`) & TỔ HỢP ION `H+ + NO3-`
+1. **Axit `HNO3` (hoặc bất kỳ tổ hợp nào trong bình có đồng thời `H+` từ `HCl`/`H2SO4` và `NO3-` từ `AgNO3`/`Cu(NO3)2`/`Fe(NO3)2`/`Fe(NO3)3`/`Zn(NO3)2`/`NaNO3`):**
+   * **Hòa tan được cả `Cu` và `Ag`:**
+     * `3Cu + 8H+ + 2NO3- -> 3Cu2+ + 2NO↑ + 4H2O` (dd chuyển **xanh lam**, sủi khí không màu `NO` hóa **nâu đỏ** `NO2` khi gặp không khí).
+     * `3Ag + 4H+ + NO3- -> 3Ag+ + NO↑ + 2H2O` (bạc tan dần, dd không màu, khí `NO` hóa nâu đỏ).
+   * **Tác dụng với `Fe` và `Zn`:** KHÔNG tạo khí `H2`; tạo muối `Fe3+` (vàng nâu; nếu `Fe` dư thì `Fe` khử tiếp về `Fe2+` xanh lục nhạt) hoặc `Zn2+` (không màu) kèm khí `NO` hóa nâu đỏ.
+* **Tác dụng với `CaCO3`, `NaOH`, oxit bazơ, hidroxit:** Tan và tạo khí `CO2` (với `CaCO3`) hoặc trung hòa tạo muối nitrat.
+2. **Axit `H3PO4` và `HBr`:** Phản ứng axit thông thường với `Fe`, `Zn`, `CaCO3`, `NaOH`, `Ca(OH)2`, oxit kim loại, hidroxit (tạo `H2` với `Fe`/`Zn`, tạo `CO2` với `CaCO3`, không hòa tan `Cu`/`Ag`).
+
+---
+
+#### NHÓM H: PHẢN ỨNG TRAO ĐỔI TẠO KẾT TỦA GIỮA CÁC MUỐI SẢN PHẨM
+* **Bất kỳ dung dịch nào chứa ion `Cl-`** (`HCl`, `FeCl2`, `ZnCl2`, `CuCl2`, `CaCl2`, `NaCl`) + **`AgNO3`** -> **Kết tủa trắng `AgCl↓`**.
+* **Bất kỳ dung dịch nào chứa ion `Br-`** (`HBr`, `FeBr2`, `FeBr3`, `ZnBr2`, `CuBr2`, `NaBr`) + **`AgNO3`** -> **Kết tủa vàng nhạt `AgBr↓`**.
+* **Dung dịch `Na2CO3`** (tạo từ `CO2 + NaOH`) + **`CaCl2` / `Ca(OH)2`** -> **Kết tủa trắng `CaCO3↓`**; + **`Cu2+`/`Fe3+`/`Zn2+`/`AgNO3`** -> kết tủa cacbonat/hidroxit (với `Fe3+` tạo kết tủa nâu đỏ `Fe(OH)3` + sủi bọt khí `CO2`).
+* **Dung dịch `Na2CO3` / `NaHCO3` / `Na2SO3`** + axit (`HCl`, `H2SO4`, `HNO3`, `HBr`, `H3PO4`) -> Sủi bọt khí mạnh (`CO2↑` hoặc `SO2↑` mùi hắc).
+
+---
+
+### PHẦN 3: CÁC TRƯỜNG HỢP KHÔNG PHẢN ỨNG CẦN CHẶN (GUARDRAILS)
+Hệ thống phải hiển thị **"Không xảy ra phản ứng"** và giải thích rõ cho các tình huống bẫy sau (tuyệt đối không tự bịa phản ứng):
+1. **`AgCl` (trắng) và `AgBr` (vàng nhạt) + Axit (`HCl`, `H2SO4`, `HNO3`) hoặc `NaOH`:** KHÔNG tan, không phản ứng. *(Tùy chọn hiệu ứng vật lý: nếu có ánh sáng mạnh, kết tủa trắng/vàng nhạt ngả dần sang màu xám tím do bị quang phân nhẹ thành `Ag`).*
+2. **`CuS` (đen) + `HCl` hoặc `H2SO4 loãng` hoặc `NaOH`:** KHÔNG tan, không sủi khí `H2S`. *(Giải thích: CuS là muối sunfua bền, không tan trong axit loãng không có tính oxi hóa).*
+3. **Kim loại `Ag` (tạo thành) + `HCl`, `H2SO4 loãng`, `NaOH`, `CuSO4`, `Fe2+`, `Fe3+`, `Zn2+`:** KHÔNG phản ứng (vì Ag rất kém hoạt động).
+4. **Kim loại yếu + Muối của kim loại mạnh hơn:** `Cu` + `Fe2+`/`Zn2+`/`Ca2+`; `Fe` + `Zn2+`/`Ca2+` -> KHÔNG phản ứng.
+5. **Oxit & Hidroxit không lưỡng tính + `NaOH`:** `CuO`, `Fe3O4`, `Fe2O3`, `CaO`, `Ag2O`, `Cu(OH)2`, `Fe(OH)2`, `Fe(OH)3` + `NaOH` -> KHÔNG tan, không phản ứng.
+6. **Muối trung hòa trơ:**
+   * `NaNO3` không phản ứng với axit, bazơ, muối hay kim loại (chỉ khi có mặt đồng thời cả axit mạnh `H+` và kim loại `Cu`/`Fe`/`Zn`/`Ag` thì ion `NO3-` mới tham gia oxi hóa).
+   * `NaCl`, `Na2SO4`, `CaCl2`, `NaBr` không phản ứng với `HCl`, `H2SO4 loãng`, `NaOH`, `Cu`, `Fe`, `Zn`, `S`, `P`.
+7. **`CaSO4` (vẩn trắng) + Axit loãng hoặc `NaOH`:** Không tan thêm, không phản ứng.
+
+---
+### PHẦN 4: LOGIC VÒNG LẶP CHUỖI (REACTION CASCADE)
+* Mỗi khi học sinh thêm chất mới hoặc bật đèn cồn, hệ thống chạy vòng lặp kiểm tra quy tắc trên `vesselContents` theo thứ tự ưu tiên: **Trung hòa (Axit-Bazơ) -> Tạo kết tủa / Bay hơi -> Oxi hóa khử (Kim loại-Muối, H+/NO3-, Br2) -> Nhiệt phân / Đốt cháy**.
+* Giới hạn tối đa **4 bước nối tiếp** cho mỗi thao tác (tránh vòng lặp vô hạn) và hiển thị lịch sử chuỗi phản ứng trên UI theo dạng từng bước (Ví dụ: *Bước 1: `CuSO4 + 2NaOH -> Cu(OH)2↓` → Bước 2 (Đun nóng): `Cu(OH)2 -> CuO↓ + H2O` → Bước 3 (Thêm HCl): `CuO + 2HCl -> CuCl2 + H2O`*).
