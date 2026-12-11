@@ -2545,6 +2545,89 @@ export const MOCK_EQUIPMENT_ASSETS: AssetDefinition[] = [
     }
   },
   {
+    "assetId": "OL3D-EQP-DC-WIRE-0001",
+    "slug": "day-dan-day-noi-mach-3d",
+    "name": {
+      "vi": "Dây dẫn / Dây nối mạch",
+      "en": "Connecting Wire (Banana Plug Lead)"
+    },
+    "kind": "equipment",
+    "subject": "physics",
+    "category": "electrical-equipment",
+    "categoryIds": ["electrical-equipment"],
+    "equipmentGroupG": "G03",
+    "physicsFidelityLevel": "L3",
+    "tags": [
+      "day-dan",
+      "day-noi-mach",
+      "day-dien",
+      "day-bap-chuoi",
+      "mach-dien",
+      "khtn-8",
+      "khtn-9"
+    ],
+    "summary": "Dây dẫn nối mạch 3D độc lập có 2 đầu giắc bắp chuối kéo tự do 360° theo mọi hướng và bắt dính (snap) trực tiếp vào chốt (+/−) của mọi thiết bị mạch điện (khay pin, nguồn DC, công tắc K, bóng đèn, biến trở, điện trở, cầu chì, ampe kế, vôn kế). Có thể lấy nhiều sợi tùy ý (tự xoay vòng màu Đỏ / Đen / Xanh dương hoặc đổi màu khi chọn).",
+    "assetVersion": "1.0.0",
+    "manifestSchemaVersion": "1.0.0",
+    "moduleApiVersion": "1.0.0",
+    "geometry": {
+      "modelFormat": "PROCEDURAL_PBR",
+      "modelUri": "procedural://openlab3d/dc-wire-banana@1.0.0",
+      "modelFileVersion": "1.0.0",
+      "proceduralArchetype": "dc-wire-banana",
+      "upAxis": "Y",
+      "anchor": "base-center",
+      "boundingBoxM": { "width": 0.18, "height": 0.036, "depth": 0.06 },
+      "dimensions": {
+        "height": { "value": 36, "unit": "mm", "status": "verified" },
+        "widthOrDiameter": { "value": 180, "unit": "mm", "status": "verified" },
+        "depth": { "value": 60, "unit": "mm", "status": "verified" }
+      },
+      "triangleCount": 1120,
+      "materialCount": 4,
+      "realPhotoUris": [
+        "/assets/aistudio/day-dien-mau-do_5df4515d.jpg",
+        "/assets/aistudio/day-dien-mau-xanh_7d3ad33f.jpg"
+      ],
+      "namedNodes": [
+        { "nodeName": "root", "role": "root", "description": "Tâm dây nối mạch 3D" },
+        { "nodeName": "plug_from", "role": "body", "description": "Đầu phích cắm 1 (kéo tự do 360° và cắm vào chốt thiết bị)" },
+        { "nodeName": "plug_to", "role": "body", "description": "Đầu phích cắm 2 (kéo tự do 360° và cắm vào chốt thiết bị)" },
+        { "nodeName": "wire_cable_mesh", "role": "body", "description": "Thân dây dẫn dẻo uốn cong thời gian thực" }
+      ],
+      "scaleValidation": "verified"
+    },
+    "scientificProperties": {
+      "material": { "value": "Lõi đồng mềm, vỏ cách điện PVC (Đỏ / Đen / Xanh dương), giắc bắp chuối Ø4 mm", "status": "verified" },
+      "referenceMass": { "value": 18, "unit": "g", "status": "verified" }
+    },
+    "measurementMetadata": {
+      "isMeasuringInstrument": false
+    },
+    "capabilities": [
+      { "id": "selectable", "state": "implemented" },
+      { "id": "translatable", "state": "implemented" }
+    ],
+    "behaviorIds": ["bhv-core-spatial"],
+    "validation": {
+      "assetReviewStatus": "published",
+      "geometryStatus": "verified",
+      "metrologyStatus": "verified",
+      "behaviorStatus": "implemented",
+      "safetyStatus": "reviewed"
+    },
+    "provenance": {
+      "createdBy": "Tổ Vật lí & Điện học",
+      "authorRole": "Giáo viên Vật lí",
+      "organization": "OpenLab Vietnam",
+      "sourceType": "manufacturer-spec",
+      "createdAt": "2026-12-11",
+      "updatedAt": "2026-12-11",
+      "license": "CC BY-NC-SA 4.0",
+      "redistributionAllowed": true
+    }
+  },
+  {
     "assetId": "OL3D-EQP-THV-0001",
     "slug": "binh-thuy-tinh-chiu-nhiet-dung-nuoc-da-250ml",
     "name": {

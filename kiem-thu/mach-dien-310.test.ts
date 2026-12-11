@@ -689,13 +689,13 @@ function testNeedleInertia(): void {
 // nhất. Dây điện là món trong catalog, lấy từ danh mục, cắm bằng kéo thả.
 // ---------------------------------------------------------------------------
 function testFreeEnvironment(): void {
-  console.log('M. Môi trường tự do: dây bắp chuối đã xóa khỏi catalog, không chế độ, không panel:');
+  console.log('M. Môi trường tự do: dây dẫn độc lập trong catalog, không chế độ, không panel:');
   const wireAsset = MOCK_EQUIPMENT_ASSETS.find(
     (a) => a.assetId === DC_WIRE_CATALOG_ASSET_ID,
   );
   check(
-    'M1. Catalog không còn món dây điện bắp chuối (OL3D-EQP-DC-WIRE-0001 đã xóa vĩnh viễn)',
-    wireAsset === undefined,
+    'M1. Catalog có thiết bị độc lập Dây dẫn / Dây nối mạch (OL3D-EQP-DC-WIRE-0001)',
+    wireAsset !== undefined && isDcWireCatalogAsset(wireAsset),
   );
   check(
     'M2. isDcWireCatalogAsset từ chối món khác và undefined',
@@ -1035,13 +1035,15 @@ function testResistorAndRealPhotoModels(): void {
         minCableY = Math.min(minCableY, cablePosAttr.getY(i));
       }
     }
+    const cableHitProxy = wire3d.getObjectByName('wire_cable_hit_proxy') as THREE.Mesh | undefined;
     check(
-      'P14. Dây 3D nằm tự do trên mặt bàn: cableMesh TubeGeometry (y >= benchY + 0.002), có hitbox cầu 0.022m',
+      'P14. Dây 3D nằm tự do trên mặt bàn: cableMesh TubeGeometry (y >= benchY + 0.002), có hitbox cầu >= 0.022m và hitbox thân dây',
       Boolean(cableMesh) &&
+        Boolean(cableHitProxy) &&
         Boolean(plugA) &&
         Boolean(hitboxA) &&
         minCableY >= benchY + 0.002 &&
-        (hitboxA?.geometry as THREE.SphereGeometry | undefined)?.parameters?.radius === 0.022,
+        ((hitboxA?.geometry as THREE.SphereGeometry | undefined)?.parameters?.radius ?? 0) >= 0.022,
       `minCableY=${minCableY.toFixed(4)}`,
     );
 

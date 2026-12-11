@@ -94,6 +94,8 @@ function loadInitialRemovedAssetIds(): Set<string> {
       }
     }
   }
+  // Luôn giữ Dây dẫn / Dây nối mạch (OL3D-EQP-DC-WIRE-0001) khả dụng trong danh sách thiết bị độc lập
+  ids.delete('OL3D-EQP-DC-WIRE-0001');
   return ids;
 }
 

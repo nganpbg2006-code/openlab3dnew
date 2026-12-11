@@ -322,8 +322,8 @@ export function createBananaTerminalSocket(
   innerHole.userData = g.userData;
   g.add(innerHole);
 
-  // Vòng sáng phát quang nam châm (RingGeometry xanh/vàng, mặc định ẩn)
-  const snapRingGeo = new THREE.RingGeometry(0.0078, 0.0126, 28);
+  // Vòng sáng phát quang nam châm (RingGeometry vàng nổi bật, mặc định ẩn)
+  const snapRingGeo = new THREE.RingGeometry(0.0085, 0.0165, 32);
   snapRingGeo.rotateX(-Math.PI / 2);
   const ring = new THREE.Mesh(
     snapRingGeo,
@@ -331,14 +331,14 @@ export function createBananaTerminalSocket(
       color: 0xfacc15,
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.96,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     }),
   );
-  ring.position.y = 0.0132;
+  ring.position.y = 0.0135;
   ring.visible = false;
   ring.name = 'terminal_highlight_ring';
   ring.userData = { ...g.userData, isSnapRing: true };
@@ -2297,6 +2297,7 @@ export interface BananaWireBuildOptions {
   looseEnd?: boolean;
   draggingStart?: boolean;
   draggingEnd?: boolean;
+  bodyDragging?: boolean;
   snapPreviewStart?: boolean;
   snapPreviewEnd?: boolean;
   stackIndexStart?: number;
@@ -2328,6 +2329,7 @@ function positionPlugAndComputeTail(
   otherPt: THREE.Vector3,
   loose: boolean,
   dragging: boolean,
+  bodyDragging: boolean,
   snapPreview: boolean,
   stackIndex: number,
   benchY: number,
@@ -2340,7 +2342,7 @@ function positionPlugAndComputeTail(
     const dir = new THREE.Vector3(pt.x - otherPt.x, 0, pt.z - otherPt.z);
     if (dir.lengthSq() < 1e-8) dir.set(1, 0, 0);
     dir.normalize();
-    plug.position.set(pt.x, benchY + 0.006, pt.z);
+    plug.position.set(pt.x, benchY + (bodyDragging ? 0.018 : 0.006), pt.z);
     plug.rotation.order = 'YXZ';
     plug.rotation.y = Math.atan2(dir.x, dir.z);
     plug.rotation.x = -Math.PI / 2;
@@ -2365,13 +2367,20 @@ function positionPlugAndComputeTail(
 }
 
 function buildBananaCableCurve(
-  sTail: THREE.Vector3,
-  eTail: THREE.Vector3,
+  sTailRaw: THREE.Vector3,
+  eTailRaw: THREE.Vector3,
   bothLoose: boolean,
+  bodyDragging: boolean,
   benchY: number,
   bowSign: number,
 ): THREE.CatmullRomCurve3 {
-  const dist = sTail.distanceTo(eTail);
+  const sTail = sTailRaw.clone();
+  const eTail = eTailRaw.clone();
+  let dist = sTail.distanceTo(eTail);
+  if (dist < 0.006) {
+    eTail.x += 0.006;
+    dist = sTail.distanceTo(eTail);
+  }
   if (bothLoose) {
     const chord = new THREE.Vector3(eTail.x - sTail.x, 0, eTail.z - sTail.z);
     const flatLen = chord.length();
@@ -2380,9 +2389,9 @@ function buildBananaCableCurve(
         ? new THREE.Vector3(-chord.z / flatLen, 0, chord.x / flatLen)
         : new THREE.Vector3(0, 0, 1);
     const bow = Math.max(0.022, Math.min(0.075, flatLen * 0.34)) * (bowSign >= 0 ? 1 : -1);
-    const baseY = benchY + 0.0055;
+    const baseY = benchY + (bodyDragging ? 0.018 : 0.0055);
     const mid = sTail.clone().lerp(eTail, 0.5).addScaledVector(perp, bow);
-    mid.y = baseY + Math.min(0.004, flatLen * 0.015);
+    mid.y = baseY + Math.min(0.005, flatLen * 0.015);
     const ctrl1 = sTail.clone().lerp(eTail, 0.25).addScaledVector(perp, bow * 0.72);
     ctrl1.y = baseY + 0.001;
     const ctrl2 = sTail.clone().lerp(eTail, 0.75).addScaledVector(perp, bow * 0.72);
@@ -2397,8 +2406,8 @@ function buildBananaCableCurve(
     flatLen > 1e-5
       ? new THREE.Vector3(-chord.z / flatLen, 0, chord.x / flatLen)
       : new THREE.Vector3(0, 0, 1);
-  const sideBow = Math.min(0.028, flatLen * 0.08) * (bowSign >= 0 ? 1 : -1);
-  const droop = Math.min(0.048, dist * 0.26);
+  const sideBow = Math.min(0.032, flatLen * 0.08) * (bowSign >= 0 ? 1 : -1);
+  const droop = Math.min(0.048, dist * 0.24);
   const mid = sTail.clone().lerp(eTail, 0.5).addScaledVector(perp, sideBow);
   mid.y = Math.max(minFloorY, Math.min(sTail.y, eTail.y) - droop);
   const ctrl1 = sTail.clone().lerp(mid, 0.45);
@@ -2418,6 +2427,7 @@ export function update3DBananaWireGroupInPlace(
   const plugFrom = wireGroup.getObjectByName('plug_from') as THREE.Group | undefined;
   const plugTo = wireGroup.getObjectByName('plug_to') as THREE.Group | undefined;
   const cableMesh = wireGroup.getObjectByName('wire_cable_mesh') as THREE.Mesh | undefined;
+  const cableHitMesh = wireGroup.getObjectByName('wire_cable_hit_proxy') as THREE.Mesh | undefined;
   if (!plugFrom || !plugTo || !cableMesh) return false;
 
   const benchY = opts?.benchSurfaceY ?? 0;
@@ -2425,6 +2435,7 @@ export function update3DBananaWireGroupInPlace(
   const looseEnd = Boolean(opts?.looseEnd);
   const draggingStart = Boolean(opts?.draggingStart);
   const draggingEnd = Boolean(opts?.draggingEnd);
+  const bodyDragging = Boolean(opts?.bodyDragging);
   const snapPreviewStart = Boolean(opts?.snapPreviewStart);
   const snapPreviewEnd = Boolean(opts?.snapPreviewEnd);
 
@@ -2434,6 +2445,7 @@ export function update3DBananaWireGroupInPlace(
     pEnd,
     looseStart,
     draggingStart,
+    bodyDragging,
     snapPreviewStart,
     opts?.stackIndexStart ?? 0,
     benchY,
@@ -2444,6 +2456,7 @@ export function update3DBananaWireGroupInPlace(
     pStart,
     looseEnd,
     draggingEnd,
+    bodyDragging,
     snapPreviewEnd,
     opts?.stackIndexEnd ?? 0,
     benchY,
@@ -2453,12 +2466,19 @@ export function update3DBananaWireGroupInPlace(
     sTail,
     eTail,
     looseStart && looseEnd && !draggingStart && !draggingEnd && !snapPreviewStart && !snapPreviewEnd,
+    bodyDragging,
     benchY,
     opts?.bowSign ?? 1,
   );
   const nextGeo = new THREE.TubeGeometry(curve, 40, 0.0022, 10, false);
   cableMesh.geometry.dispose();
   cableMesh.geometry = nextGeo;
+
+  if (cableHitMesh) {
+    const nextHitGeo = new THREE.TubeGeometry(curve, 16, 0.011, 6, false);
+    cableHitMesh.geometry.dispose();
+    cableHitMesh.geometry = nextHitGeo;
+  }
 
   const heatRatio = Math.max(0, Math.min(1, ((opts?.currentA ?? 0) - 0.5) / 3.5));
   if (cableMesh.material instanceof THREE.MeshStandardMaterial) {
@@ -2529,6 +2549,7 @@ export function build3DBananaWireBetweenPoints(
   const looseEnd = Boolean(opts?.looseEnd);
   const draggingStart = Boolean(opts?.draggingStart);
   const draggingEnd = Boolean(opts?.draggingEnd);
+  const bodyDragging = Boolean(opts?.bodyDragging);
   const snapPreviewStart = Boolean(opts?.snapPreviewStart);
   const snapPreviewEnd = Boolean(opts?.snapPreviewEnd);
 
@@ -2565,7 +2586,7 @@ export function build3DBananaWireBetweenPoints(
     pinBulge.userData = plugUserData;
     plug.add(pinBulge);
 
-    // Vỏ tay cầm hình trụ nhựa Đỏ/Xanh dài 0.026m, bán kính 0.0055m
+    // Vỏ tay cầm hình trụ nhựa Đỏ/Đen/Xanh dài 0.026m, bán kính 0.0055m
     const bootBody = new THREE.Mesh(
       new THREE.CylinderGeometry(0.0055, 0.0055, 0.026, 20),
       bootMat,
@@ -2594,9 +2615,9 @@ export function build3DBananaWireBetweenPoints(
     screw.userData = plugUserData;
     plug.add(screw);
 
-    // Khối cầu Hitbox tàng hình (bán kính 0.022m) bọc quanh đầu cắm để kéo mượt mà
+    // Khối cầu Hitbox tàng hình (bán kính 0.028m) bọc quanh đầu cắm để luôn dễ bắt khi kéo/rút
     const hit = new THREE.Mesh(
-      new THREE.SphereGeometry(0.022, 12, 12),
+      new THREE.SphereGeometry(0.028, 12, 12),
       new THREE.MeshBasicMaterial({
         color: 0xffffff,
         transparent: true,
@@ -2615,6 +2636,7 @@ export function build3DBananaWireBetweenPoints(
       otherPt,
       loose,
       dragging,
+      bodyDragging,
       snapPreview,
       stackIndex,
       benchY,
@@ -2644,6 +2666,7 @@ export function build3DBananaWireBetweenPoints(
     sTop,
     eTop,
     looseStart && looseEnd && !draggingStart && !draggingEnd && !snapPreviewStart && !snapPreviewEnd,
+    bodyDragging,
     benchY,
     opts?.bowSign ?? 1,
   );
@@ -2651,8 +2674,23 @@ export function build3DBananaWireBetweenPoints(
   const cableMesh = new THREE.Mesh(cableGeo, cableMat);
   cableMesh.name = 'wire_cable_mesh';
   cableMesh.castShadow = false;
-  cableMesh.userData = g.userData;
+  cableMesh.userData = { isCircuitWire: true, isCircuitWireBody: true, wireId };
   g.add(cableMesh);
+
+  // Vỏ Hitbox tàng hình rộng hơn cho thân dây để dễ bấm chọn và kéo cả sợi dây
+  const cableHitGeo = new THREE.TubeGeometry(curve, 16, 0.011, 6, false);
+  const cableHitMesh = new THREE.Mesh(
+    cableHitGeo,
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    }),
+  );
+  cableHitMesh.name = 'wire_cable_hit_proxy';
+  cableHitMesh.userData = { isCircuitWire: true, isCircuitWireBody: true, wireId, isHitProxy: true };
+  g.add(cableHitMesh);
 
   return g;
 }

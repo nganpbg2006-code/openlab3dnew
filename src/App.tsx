@@ -725,9 +725,11 @@ export default function App() {
   // Đợt bỏ panel mạch điện 2026-12-04 — số lần học sinh lấy món dây điện
   // từ danh mục: LabViewport3D tạo 1 sợi dây rời trên bàn cho mỗi lần tăng.
   const [dcWireSpawnRequests, setDcWireSpawnRequests] = useState(0);
-  const [dcWireSpawnColorHex, setDcWireSpawnColorHex] = useState<number>(0xef4444);
-  const handleSpawnDcWireWithColor = React.useCallback((colorHex: number) => {
+  const [dcWireSpawnColorHex, setDcWireSpawnColorHex] = useState<number | undefined>(undefined);
+  const [dcWireSpawnPositionXZ, setDcWireSpawnPositionXZ] = useState<[number, number] | undefined>(undefined);
+  const handleSpawnDcWireWithColor = React.useCallback((colorHex?: number) => {
     setDcWireSpawnColorHex(colorHex);
+    setDcWireSpawnPositionXZ(undefined);
     setDcWireSpawnRequests((n) => n + 1);
   }, []);
   const [showGrid, setShowGrid] = useState<boolean>(false);
@@ -1608,10 +1610,15 @@ export default function App() {
         (i) => i.assetId === asset.assetId,
       ).length;
 
-      // Đợt bỏ panel mạch điện 2026-12-04 — Dây điện là món trong danh mục
-      // nhưng KHÔNG tạo instance: dây là vật 3D rời do LabViewport3D quản
-      // lý (circuitWires). Tăng bộ đếm để viewport tạo 1 sợi dây mới.
+      // Dây dẫn / Dây nối mạch độc lập: không giới hạn số lượng, mỗi lần lấy sẽ
+      // tạo 1 sợi dây 3D độc lập có ID riêng và tự xoay vòng màu (Đỏ / Đen / Xanh dương).
       if (isDcWireCatalogAsset(asset)) {
+        setDcWireSpawnColorHex(undefined);
+        setDcWireSpawnPositionXZ(
+          customPosM && Number.isFinite(customPosM[0]) && Number.isFinite(customPosM[2])
+            ? [customPosM[0], customPosM[2]]
+            : undefined,
+        );
         setDcWireSpawnRequests((n) => n + 1);
         return;
       }
@@ -10253,6 +10260,7 @@ export default function App() {
                       onDropAssetIntoScene={handleDropAssetIntoScene}
                       dcWireSpawnRequests={dcWireSpawnRequests}
                       dcWireSpawnColorHex={dcWireSpawnColorHex}
+                      dcWireSpawnPositionXZ={dcWireSpawnPositionXZ}
                       onCircuitSolverResultChange={handleCircuitSolverResultChange}
                       onToolModeChange={setToolMode}
                       onViewModeChange={setViewMode}
@@ -10413,6 +10421,7 @@ export default function App() {
               onDropAssetIntoScene={handleDropAssetIntoScene}
               dcWireSpawnRequests={dcWireSpawnRequests}
               dcWireSpawnColorHex={dcWireSpawnColorHex}
+              dcWireSpawnPositionXZ={dcWireSpawnPositionXZ}
               onCircuitSolverResultChange={handleCircuitSolverResultChange}
               onToolModeChange={setToolMode}
               onViewModeChange={setViewMode}

@@ -152,6 +152,7 @@ const SHORT_VI_NAMES: Record<string, string> = {
   'OL3D-EQP-DC-VOLT-0001': 'Vôn kế DC',
   'OL3D-EQP-DC-FUSE-0001': 'Cầu chì 1A',
   'OL3D-EQP-DC-RES-0001': 'Điện trở cố định',
+  'OL3D-EQP-DC-WIRE-0001': 'Dây dẫn / Dây nối mạch',
 };
 
 const STUDENT_SIDEBAR_PRIORITY_ORDER = [
@@ -211,7 +212,7 @@ export const StudentEquipmentSidebar = React.memo<StudentEquipmentSidebarProps>(
   onOpenPhotoUpdaterForAsset,
   onDeleteAsset,
   onOpenGlobalEquipmentLibrary: _onOpenGlobalEquipmentLibrary,
-  onSpawnDcWire,
+  onSpawnDcWire: _onSpawnDcWire,
 }) => {
   const [localSearch, setLocalSearch] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -987,64 +988,6 @@ export const StudentEquipmentSidebar = React.memo<StudentEquipmentSidebarProps>(
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-2 pb-2">
-              {onSpawnDcWire &&
-                (activeCategory === 'electrical-equipment' ||
-                  (search.trim() !== '' &&
-                    /dây|day|đỏ|do|xanh|mạch|mach|chuối|chuoi|điện|dien/i.test(
-                      search.trim(),
-                    ))) &&
-                [
-                  {
-                    id: 'virtual-dc-wire-red',
-                    label: 'Dây điện đỏ (+)',
-                    colorHex: 0xef4444,
-                    stroke: '#dc2626',
-                    photo: '/assets/aistudio/day-dien-mau-do_5df4515d.jpg',
-                  },
-                  {
-                    id: 'virtual-dc-wire-blue',
-                    label: 'Dây điện xanh (-)',
-                    colorHex: 0x2563eb,
-                    stroke: '#1d63b8',
-                    photo: '/assets/aistudio/day-dien-mau-xanh_7d3ad33f.jpg',
-                  },
-                ].map((wireCard) => (
-                  <div
-                    key={wireCard.id}
-                    onClick={() => {
-                      try {
-                        labSoundEngine.play('ui-toggle', 0.75);
-                      } catch {
-                        // ignore
-                      }
-                      onSpawnDcWire(wireCard.colorHex);
-                    }}
-                    title={`Lấy 1 sợi ${wireCard.label} đặt ra bàn thí nghiệm 3D`}
-                    className={`group p-2.5 rounded-[10px] transition-all cursor-pointer flex flex-col items-center justify-between text-center relative border ${
-                      isDarkMode
-                        ? 'bg-[#1A273D] border-[#263854] hover:border-[#00BCEB]'
-                        : 'bg-[#E6EEF8] border-[#C4D5E8] hover:border-[#00BCEB]'
-                    }`}
-                  >
-                    <div className="w-full aspect-square max-w-[74px] rounded-[8px] overflow-hidden bg-white/95 flex items-center justify-center p-1 mb-1.5 border border-slate-300/60">
-                      <img
-                        src={wireCard.photo}
-                        alt={wireCard.label}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <span className="text-[11.5px] font-extrabold leading-tight line-clamp-2">
-                      {wireCard.label}
-                    </span>
-                    <span
-                      className="mt-1.5 w-full py-1 rounded-[6px] text-[11px] font-extrabold text-white flex items-center justify-center gap-1 shadow-2xs"
-                      style={{ backgroundColor: wireCard.stroke }}
-                    >
-                      <Plus className="w-3 h-3 stroke-[3]" />
-                      <span>Lấy dây</span>
-                    </span>
-                  </div>
-                ))}
               {filtered.map((asset) => {
                 const isSelected = asset.assetId === effectiveSelectedId;
                 const isOnTable = presentAssetIds.has(asset.assetId);
